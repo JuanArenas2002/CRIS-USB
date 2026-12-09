@@ -1,0 +1,1974 @@
+{
+  "version": 56,
+  "draft": {
+    "components": {
+      "project.related": {
+        "visible": false
+      },
+      "project.hero": {
+        "items": [
+          "photo",
+          "territory",
+          "status",
+          "area",
+          "period",
+          "progress",
+          "funder"
+        ]
+      },
+      "author.hero": {
+        "items": [
+          "degree",
+          "mainGroup",
+          "category",
+          "centerMedal",
+          "groups",
+          "centers"
+        ]
+      },
+      "project.framework": {
+        "items": [
+          "objective",
+          "problem",
+          "solution",
+          "beneficiaries",
+          "results",
+          "ods"
+        ]
+      },
+      "author.byYear": {
+        "visible": false
+      },
+      "author.typologies": {
+        "visible": false,
+        "items": []
+      },
+      "group.typologies": {
+        "visible": false
+      },
+      "group.indicators": {
+        "items": [
+          "members",
+          "trajectory",
+          "publications"
+        ]
+      },
+      "home.highlights": {
+        "visible": false
+      },
+      "home.recent": {
+        "visible": false
+      },
+      "production.table": {
+        "items": [
+          "year",
+          "title",
+          "type",
+          "subtype",
+          "link"
+        ]
+      },
+      "products.table": {
+        "items": [
+          "rank",
+          "score",
+          "title",
+          "year",
+          "type",
+          "journal",
+          "language",
+          "openAccess",
+          "international",
+          "correspondence",
+          "link"
+        ]
+      }
+    },
+    "texts": {}
+  },
+  "published": {
+    "components": {
+      "project.related": {
+        "visible": false
+      },
+      "project.hero": {
+        "items": [
+          "photo",
+          "territory",
+          "status",
+          "area",
+          "period",
+          "progress",
+          "funder"
+        ]
+      },
+      "author.hero": {
+        "items": [
+          "degree",
+          "mainGroup",
+          "category",
+          "centerMedal",
+          "groups",
+          "centers"
+        ]
+      },
+      "project.framework": {
+        "items": [
+          "objective",
+          "problem",
+          "solution",
+          "beneficiaries",
+          "results",
+          "ods"
+        ]
+      },
+      "author.byYear": {
+        "visible": false
+      },
+      "author.typologies": {
+        "visible": false,
+        "items": []
+      },
+      "group.typologies": {
+        "visible": false
+      },
+      "group.indicators": {
+        "items": [
+          "members",
+          "trajectory",
+          "publications"
+        ]
+      },
+      "home.highlights": {
+        "visible": false
+      },
+      "home.recent": {
+        "visible": false
+      },
+      "production.table": {
+        "items": [
+          "year",
+          "title",
+          "type",
+          "subtype",
+          "link"
+        ]
+      },
+      "products.table": {
+        "items": [
+          "rank",
+          "score",
+          "title",
+          "year",
+          "type",
+          "journal",
+          "language",
+          "openAccess",
+          "international",
+          "correspondence",
+          "link"
+        ]
+      }
+    },
+    "texts": {}
+  },
+  "publishedAt": "2026-12-09T21:16:11.966Z",
+  "publishedBy": "Juan Arenas",
+  "history": [
+    {
+      "version": 56,
+      "publishedAt": "2026-12-09T21:16:11.966Z",
+      "publishedBy": "Juan Arenas",
+      "config": {
+        "components": {
+          "project.related": {
+            "visible": false
+          },
+          "project.hero": {
+            "items": [
+              "photo",
+              "territory",
+              "status",
+              "area",
+              "period",
+              "progress",
+              "funder"
+            ]
+          },
+          "author.hero": {
+            "items": [
+              "degree",
+              "mainGroup",
+              "category",
+              "centerMedal",
+              "groups",
+              "centers"
+            ]
+          },
+          "project.framework": {
+            "items": [
+              "objective",
+              "problem",
+              "solution",
+              "beneficiaries",
+              "results",
+              "ods"
+            ]
+          },
+          "author.byYear": {
+            "visible": false
+          },
+          "author.typologies": {
+            "visible": false,
+            "items": []
+          },
+          "group.typologies": {
+            "visible": false
+          },
+          "group.indicators": {
+            "items": [
+              "members",
+              "trajectory",
+              "publications"
+            ]
+          },
+          "home.highlights": {
+            "visible": false
+          },
+          "home.recent": {
+            "visible": false
+          },
+          "production.table": {
+            "items": [
+              "year",
+              "title",
+              "type",
+              "subtype",
+              "link"
+            ]
+          },
+          "products.table": {
+            "items": [
+              "rank",
+              "score",
+              "title",
+              "year",
+              "type",
+              "journal",
+              "language",
+              "openAccess",
+              "international",
+              "correspondence",
+              "link"
+            ]
+          }
+        },
+        "texts": {}
+      }
+    },
+    {
+      "version": 53,
+      "publishedAt": "2026-12-09T21:13:06.154Z",
+      "publishedBy": "Juan Arenas",
+      "config": {
+        "components": {
+          "project.related": {
+            "visible": false
+          },
+          "project.hero": {
+            "items": [
+              "photo",
+              "territory",
+              "status",
+              "area",
+              "period",
+              "progress",
+              "funder"
+            ]
+          },
+          "author.hero": {
+            "items": [
+              "degree",
+              "mainGroup",
+              "category",
+              "centerMedal",
+              "groups",
+              "centers"
+            ]
+          },
+          "project.framework": {
+            "items": [
+              "objective",
+              "problem",
+              "solution",
+              "beneficiaries",
+              "results",
+              "ods"
+            ]
+          },
+          "author.byYear": {
+            "visible": false
+          },
+          "author.typologies": {
+            "visible": false,
+            "items": []
+          },
+          "group.typologies": {
+            "visible": false
+          },
+          "group.indicators": {
+            "items": [
+              "members",
+              "trajectory",
+              "publications"
+            ]
+          },
+          "home.highlights": {
+            "visible": false
+          },
+          "home.recent": {
+            "visible": false
+          }
+        },
+        "texts": {}
+      }
+    },
+    {
+      "version": 51,
+      "publishedAt": "2026-12-09T21:05:17.823Z",
+      "publishedBy": "Juan Arenas",
+      "config": {
+        "components": {
+          "project.related": {
+            "visible": false
+          },
+          "project.hero": {
+            "items": [
+              "photo",
+              "territory",
+              "status",
+              "area",
+              "period",
+              "progress",
+              "funder"
+            ]
+          },
+          "author.hero": {
+            "items": [
+              "degree",
+              "mainGroup",
+              "category",
+              "centerMedal",
+              "groups",
+              "centers"
+            ]
+          },
+          "project.framework": {
+            "items": [
+              "objective",
+              "problem",
+              "solution",
+              "beneficiaries",
+              "results",
+              "ods"
+            ]
+          },
+          "author.byYear": {
+            "visible": false
+          },
+          "author.typologies": {
+            "visible": false,
+            "items": []
+          },
+          "group.typologies": {
+            "visible": false
+          },
+          "group.indicators": {
+            "items": [
+              "members",
+              "trajectory",
+              "publications"
+            ]
+          },
+          "home.highlights": {
+            "visible": false
+          }
+        },
+        "texts": {}
+      }
+    },
+    {
+      "version": 46,
+      "publishedAt": "2026-12-09T21:02:43.730Z",
+      "publishedBy": "Juan Arenas",
+      "config": {
+        "components": {
+          "project.related": {
+            "visible": false
+          },
+          "project.hero": {
+            "items": [
+              "photo",
+              "territory",
+              "status",
+              "area",
+              "period",
+              "progress",
+              "funder"
+            ]
+          },
+          "author.hero": {
+            "items": [
+              "degree",
+              "mainGroup",
+              "category",
+              "centerMedal",
+              "groups",
+              "centers"
+            ]
+          },
+          "project.framework": {
+            "items": [
+              "objective",
+              "problem",
+              "solution",
+              "beneficiaries",
+              "results",
+              "ods"
+            ]
+          },
+          "author.byYear": {
+            "visible": false
+          },
+          "author.typologies": {
+            "visible": false,
+            "items": []
+          },
+          "group.typologies": {
+            "visible": false
+          },
+          "group.indicators": {
+            "items": [
+              "members",
+              "trajectory",
+              "publications"
+            ]
+          },
+          "home.highlights": {
+            "visible": false
+          },
+          "home.recent": {
+            "visible": false
+          }
+        },
+        "texts": {}
+      }
+    },
+    {
+      "version": 44,
+      "publishedAt": "2026-12-09T21:02:12.419Z",
+      "publishedBy": "Juan Arenas",
+      "config": {
+        "components": {
+          "project.related": {
+            "visible": false
+          },
+          "project.hero": {
+            "items": [
+              "photo",
+              "territory",
+              "status",
+              "area",
+              "period",
+              "progress",
+              "funder"
+            ]
+          },
+          "author.hero": {
+            "items": [
+              "degree",
+              "mainGroup",
+              "category",
+              "centerMedal",
+              "groups",
+              "centers"
+            ]
+          },
+          "project.framework": {
+            "items": [
+              "objective",
+              "problem",
+              "solution",
+              "beneficiaries",
+              "results",
+              "ods"
+            ]
+          },
+          "author.byYear": {
+            "visible": false
+          },
+          "author.typologies": {
+            "visible": false,
+            "items": []
+          },
+          "group.typologies": {
+            "visible": false
+          },
+          "group.indicators": {
+            "items": [
+              "members",
+              "trajectory",
+              "publications"
+            ]
+          },
+          "home.highlights": {
+            "visible": false
+          }
+        },
+        "texts": {}
+      }
+    },
+    {
+      "version": 41,
+      "publishedAt": "2026-12-09T20:59:00.072Z",
+      "publishedBy": "Juan Arenas",
+      "config": {
+        "components": {
+          "project.related": {
+            "visible": false
+          },
+          "project.hero": {
+            "items": [
+              "photo",
+              "territory",
+              "status",
+              "area",
+              "period",
+              "progress",
+              "funder"
+            ]
+          },
+          "author.hero": {
+            "items": [
+              "degree",
+              "mainGroup",
+              "category",
+              "centerMedal",
+              "groups",
+              "centers"
+            ]
+          },
+          "project.framework": {
+            "items": [
+              "objective",
+              "problem",
+              "solution",
+              "beneficiaries",
+              "results",
+              "ods"
+            ]
+          },
+          "author.byYear": {
+            "visible": false
+          },
+          "author.typologies": {
+            "visible": false,
+            "items": []
+          },
+          "group.typologies": {
+            "visible": false
+          },
+          "group.indicators": {
+            "items": [
+              "members",
+              "trajectory",
+              "publications"
+            ]
+          },
+          "home.recent": {
+            "visible": false
+          },
+          "home.highlights": {
+            "visible": false
+          }
+        },
+        "texts": {}
+      }
+    },
+    {
+      "version": 38,
+      "publishedAt": "2026-12-09T20:54:37.703Z",
+      "publishedBy": "Juan Arenas",
+      "config": {
+        "components": {
+          "project.related": {
+            "visible": false
+          },
+          "project.hero": {
+            "items": [
+              "photo",
+              "territory",
+              "status",
+              "area",
+              "period",
+              "progress",
+              "funder"
+            ]
+          },
+          "author.hero": {
+            "items": [
+              "degree",
+              "mainGroup",
+              "category",
+              "centerMedal",
+              "groups",
+              "centers"
+            ]
+          },
+          "project.framework": {
+            "items": [
+              "objective",
+              "problem",
+              "solution",
+              "beneficiaries",
+              "results",
+              "ods"
+            ]
+          },
+          "author.byYear": {
+            "visible": false
+          },
+          "author.typologies": {
+            "visible": false,
+            "items": []
+          },
+          "group.typologies": {
+            "visible": false
+          },
+          "group.indicators": {
+            "items": [
+              "members",
+              "trajectory",
+              "publications"
+            ]
+          }
+        },
+        "texts": {}
+      }
+    },
+    {
+      "version": 36,
+      "publishedAt": "2026-12-09T20:53:56.337Z",
+      "publishedBy": "Juan Arenas",
+      "config": {
+        "components": {
+          "project.related": {
+            "visible": false
+          },
+          "project.hero": {
+            "items": [
+              "photo",
+              "territory",
+              "status",
+              "area",
+              "period",
+              "progress",
+              "funder"
+            ]
+          },
+          "author.hero": {
+            "items": [
+              "degree",
+              "mainGroup",
+              "category",
+              "centerMedal",
+              "groups",
+              "centers"
+            ]
+          },
+          "project.framework": {
+            "items": [
+              "objective",
+              "problem",
+              "solution",
+              "beneficiaries",
+              "results",
+              "ods"
+            ]
+          },
+          "author.byYear": {
+            "visible": false
+          },
+          "author.typologies": {
+            "visible": false,
+            "items": []
+          },
+          "group.typologies": {
+            "visible": false
+          }
+        },
+        "texts": {}
+      }
+    },
+    {
+      "version": 33,
+      "publishedAt": "2026-12-09T20:40:25.156Z",
+      "publishedBy": "Juan Arenas",
+      "config": {
+        "components": {
+          "project.related": {
+            "visible": false
+          },
+          "project.hero": {
+            "items": [
+              "photo",
+              "territory",
+              "status",
+              "area",
+              "period",
+              "progress",
+              "funder"
+            ]
+          },
+          "author.hero": {
+            "items": [
+              "degree",
+              "mainGroup",
+              "category",
+              "centerMedal",
+              "groups",
+              "centers"
+            ]
+          },
+          "project.framework": {
+            "items": [
+              "objective",
+              "problem",
+              "solution",
+              "beneficiaries",
+              "results",
+              "ods"
+            ]
+          },
+          "author.byYear": {
+            "visible": false
+          }
+        },
+        "texts": {}
+      }
+    },
+    {
+      "version": 30,
+      "publishedAt": "2026-12-09T20:38:21.553Z",
+      "publishedBy": "Juan Arenas",
+      "config": {
+        "components": {
+          "project.related": {
+            "visible": false
+          },
+          "project.hero": {
+            "items": [
+              "photo",
+              "territory",
+              "status",
+              "area",
+              "period",
+              "progress",
+              "funder"
+            ]
+          },
+          "author.hero": {
+            "items": [
+              "degree",
+              "mainGroup",
+              "category",
+              "centerMedal",
+              "groups",
+              "centers"
+            ]
+          },
+          "project.framework": {
+            "items": [
+              "objective",
+              "problem",
+              "solution",
+              "beneficiaries",
+              "results",
+              "ods"
+            ]
+          },
+          "author.byYear": {
+            "visible": false
+          },
+          "author.indicators": {
+            "visible": false
+          }
+        },
+        "texts": {}
+      }
+    },
+    {
+      "version": 28,
+      "publishedAt": "2026-12-09T20:37:23.206Z",
+      "publishedBy": "Juan Arenas",
+      "config": {
+        "components": {
+          "project.related": {
+            "visible": false
+          },
+          "project.hero": {
+            "items": [
+              "photo",
+              "territory",
+              "status",
+              "area",
+              "period",
+              "progress",
+              "funder"
+            ]
+          },
+          "author.hero": {
+            "items": [
+              "degree",
+              "mainGroup",
+              "category",
+              "centerMedal",
+              "groups",
+              "centers"
+            ]
+          },
+          "project.framework": {
+            "items": [
+              "objective",
+              "problem",
+              "solution",
+              "beneficiaries",
+              "results",
+              "ods"
+            ]
+          },
+          "author.byYear": {
+            "visible": false
+          }
+        },
+        "texts": {}
+      }
+    },
+    {
+      "version": 26,
+      "publishedAt": "2026-12-09T20:33:45.386Z",
+      "publishedBy": "Juan Arenas",
+      "config": {
+        "components": {
+          "project.related": {
+            "visible": false
+          },
+          "project.hero": {
+            "items": [
+              "photo",
+              "territory",
+              "status",
+              "area",
+              "period",
+              "progress",
+              "funder"
+            ]
+          },
+          "author.hero": {
+            "items": [
+              "degree",
+              "mainGroup",
+              "category",
+              "centerMedal",
+              "groups",
+              "centers"
+            ]
+          },
+          "project.framework": {
+            "items": [
+              "objective",
+              "problem",
+              "solution",
+              "beneficiaries",
+              "results",
+              "ods"
+            ]
+          }
+        },
+        "texts": {}
+      }
+    },
+    {
+      "version": 24,
+      "publishedAt": "2026-12-09T20:32:27.252Z",
+      "publishedBy": "Juan Arenas",
+      "config": {
+        "components": {
+          "project.related": {
+            "visible": false
+          },
+          "project.hero": {
+            "items": [
+              "photo",
+              "territory",
+              "status",
+              "area",
+              "period",
+              "progress",
+              "funder"
+            ]
+          },
+          "author.hero": {
+            "items": [
+              "degree",
+              "mainGroup",
+              "category",
+              "centerMedal",
+              "groups",
+              "centers"
+            ]
+          }
+        },
+        "texts": {}
+      }
+    },
+    {
+      "version": 22,
+      "publishedAt": "2026-12-09T20:30:51.268Z",
+      "publishedBy": "Juan Arenas",
+      "config": {
+        "components": {
+          "project.related": {
+            "visible": false
+          },
+          "projects.list": {
+            "items": [
+              "team",
+              "center",
+              "year",
+              "status"
+            ]
+          },
+          "project.hero": {
+            "items": [
+              "photo",
+              "territory",
+              "status",
+              "area",
+              "period",
+              "progress",
+              "funder"
+            ]
+          },
+          "author.hero": {
+            "items": [
+              "degree",
+              "mainGroup",
+              "category",
+              "centerMedal",
+              "groups",
+              "centers"
+            ]
+          }
+        },
+        "texts": {}
+      }
+    }
+  ],
+  "audit": [
+    {
+      "at": "2026-12-09T21:16:11.966Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "publish",
+      "target": "all",
+      "before": 2,
+      "after": [
+        "component:production.table",
+        "component:products.table"
+      ]
+    },
+    {
+      "at": "2026-12-09T21:16:02.883Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "draft.update",
+      "target": "component:products.table",
+      "before": null,
+      "after": {
+        "items": [
+          "rank",
+          "score",
+          "title",
+          "year",
+          "type",
+          "journal",
+          "language",
+          "openAccess",
+          "international",
+          "correspondence",
+          "link"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-09T21:15:33.739Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "draft.update",
+      "target": "component:production.table",
+      "before": null,
+      "after": {
+        "items": [
+          "year",
+          "title",
+          "type",
+          "subtype",
+          "link"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-09T21:13:06.154Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "publish",
+      "target": "all",
+      "before": 1,
+      "after": [
+        "component:home.recent"
+      ]
+    },
+    {
+      "at": "2026-12-09T21:13:03.696Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "draft.update",
+      "target": "component:home.recent",
+      "before": null,
+      "after": {
+        "visible": false
+      }
+    },
+    {
+      "at": "2026-12-09T21:05:17.823Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "publish",
+      "target": "all",
+      "before": 1,
+      "after": [
+        "component:home.recent"
+      ]
+    },
+    {
+      "at": "2026-12-09T21:03:28.539Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "draft.update",
+      "target": "component:home.recent",
+      "before": {
+        "visible": false
+      },
+      "after": null
+    },
+    {
+      "at": "2026-12-09T21:03:12.906Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "draft.rollback",
+      "target": "all",
+      "before": {
+        "components": {
+          "project.related": {
+            "visible": false
+          },
+          "project.hero": {
+            "items": [
+              "photo",
+              "territory",
+              "status",
+              "area",
+              "period",
+              "progress",
+              "funder"
+            ]
+          },
+          "author.hero": {
+            "items": [
+              "degree",
+              "mainGroup",
+              "category",
+              "centerMedal",
+              "groups",
+              "centers"
+            ]
+          },
+          "project.framework": {
+            "items": [
+              "objective",
+              "problem",
+              "solution",
+              "beneficiaries",
+              "results",
+              "ods"
+            ]
+          },
+          "author.byYear": {
+            "visible": false
+          },
+          "author.typologies": {
+            "visible": false,
+            "items": []
+          },
+          "group.typologies": {
+            "visible": false
+          },
+          "group.indicators": {
+            "items": [
+              "members",
+              "trajectory",
+              "publications"
+            ]
+          },
+          "home.highlights": {
+            "visible": false
+          },
+          "home.recent": {
+            "visible": false
+          }
+        },
+        "texts": {}
+      },
+      "after": {
+        "components": {
+          "project.related": {
+            "visible": false
+          },
+          "project.hero": {
+            "items": [
+              "photo",
+              "territory",
+              "status",
+              "area",
+              "period",
+              "progress",
+              "funder"
+            ]
+          },
+          "author.hero": {
+            "items": [
+              "degree",
+              "mainGroup",
+              "category",
+              "centerMedal",
+              "groups",
+              "centers"
+            ]
+          },
+          "project.framework": {
+            "items": [
+              "objective",
+              "problem",
+              "solution",
+              "beneficiaries",
+              "results",
+              "ods"
+            ]
+          },
+          "author.byYear": {
+            "visible": false
+          },
+          "author.typologies": {
+            "visible": false,
+            "items": []
+          },
+          "group.typologies": {
+            "visible": false
+          },
+          "group.indicators": {
+            "items": [
+              "members",
+              "trajectory",
+              "publications"
+            ]
+          },
+          "home.highlights": {
+            "visible": false
+          },
+          "home.recent": {
+            "visible": false
+          }
+        },
+        "texts": {}
+      }
+    },
+    {
+      "at": "2026-12-09T21:03:01.920Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "draft.rollback",
+      "target": "all",
+      "before": {
+        "components": {
+          "project.related": {
+            "visible": false
+          },
+          "project.hero": {
+            "items": [
+              "photo",
+              "territory",
+              "status",
+              "area",
+              "period",
+              "progress",
+              "funder"
+            ]
+          },
+          "author.hero": {
+            "items": [
+              "degree",
+              "mainGroup",
+              "category",
+              "centerMedal",
+              "groups",
+              "centers"
+            ]
+          },
+          "project.framework": {
+            "items": [
+              "objective",
+              "problem",
+              "solution",
+              "beneficiaries",
+              "results",
+              "ods"
+            ]
+          },
+          "author.byYear": {
+            "visible": false
+          },
+          "author.typologies": {
+            "visible": false,
+            "items": []
+          },
+          "group.typologies": {
+            "visible": false
+          },
+          "group.indicators": {
+            "items": [
+              "members",
+              "trajectory",
+              "publications"
+            ]
+          },
+          "home.highlights": {
+            "visible": false
+          },
+          "home.recent": {
+            "visible": false
+          }
+        },
+        "texts": {}
+      },
+      "after": {
+        "components": {
+          "project.related": {
+            "visible": false
+          },
+          "project.hero": {
+            "items": [
+              "photo",
+              "territory",
+              "status",
+              "area",
+              "period",
+              "progress",
+              "funder"
+            ]
+          },
+          "author.hero": {
+            "items": [
+              "degree",
+              "mainGroup",
+              "category",
+              "centerMedal",
+              "groups",
+              "centers"
+            ]
+          },
+          "project.framework": {
+            "items": [
+              "objective",
+              "problem",
+              "solution",
+              "beneficiaries",
+              "results",
+              "ods"
+            ]
+          },
+          "author.byYear": {
+            "visible": false
+          },
+          "author.typologies": {
+            "visible": false,
+            "items": []
+          },
+          "group.typologies": {
+            "visible": false
+          },
+          "group.indicators": {
+            "items": [
+              "members",
+              "trajectory",
+              "publications"
+            ]
+          },
+          "home.highlights": {
+            "visible": false
+          },
+          "home.recent": {
+            "visible": false
+          }
+        },
+        "texts": {}
+      }
+    },
+    {
+      "at": "2026-12-09T21:02:43.730Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "publish",
+      "target": "all",
+      "before": 1,
+      "after": [
+        "component:home.recent"
+      ]
+    },
+    {
+      "at": "2026-12-09T21:02:41.134Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "draft.update",
+      "target": "component:home.recent",
+      "before": null,
+      "after": {
+        "visible": false
+      }
+    },
+    {
+      "at": "2026-12-09T21:02:12.419Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "publish",
+      "target": "all",
+      "before": 1,
+      "after": [
+        "component:home.recent"
+      ]
+    },
+    {
+      "at": "2026-12-09T21:02:06.791Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "draft.update",
+      "target": "component:home.recent",
+      "before": {
+        "visible": false
+      },
+      "after": null
+    },
+    {
+      "at": "2026-12-09T20:59:00.072Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "publish",
+      "target": "all",
+      "before": 2,
+      "after": [
+        "component:home.highlights",
+        "component:home.recent"
+      ]
+    },
+    {
+      "at": "2026-12-09T20:58:56.271Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "draft.update",
+      "target": "component:home.highlights",
+      "before": null,
+      "after": {
+        "visible": false
+      }
+    },
+    {
+      "at": "2026-12-09T20:55:45.407Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "draft.update",
+      "target": "component:home.recent",
+      "before": null,
+      "after": {
+        "visible": false
+      }
+    },
+    {
+      "at": "2026-12-09T20:54:37.703Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "publish",
+      "target": "all",
+      "before": 1,
+      "after": [
+        "component:group.indicators"
+      ]
+    },
+    {
+      "at": "2026-12-09T20:54:33.411Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "draft.update",
+      "target": "component:group.indicators",
+      "before": null,
+      "after": {
+        "items": [
+          "members",
+          "trajectory",
+          "publications"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-09T20:53:56.337Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "publish",
+      "target": "all",
+      "before": 2,
+      "after": [
+        "component:author.typologies",
+        "component:group.typologies"
+      ]
+    },
+    {
+      "at": "2026-12-09T20:53:52.664Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "draft.update",
+      "target": "component:group.typologies",
+      "before": null,
+      "after": {
+        "visible": false
+      }
+    },
+    {
+      "at": "2026-12-09T20:50:55.701Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "draft.update",
+      "target": "component:author.typologies",
+      "before": null,
+      "after": {
+        "visible": false,
+        "items": []
+      }
+    },
+    {
+      "at": "2026-12-09T20:40:25.156Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "publish",
+      "target": "all",
+      "before": 1,
+      "after": [
+        "component:author.indicators"
+      ]
+    },
+    {
+      "at": "2026-12-09T20:39:45.593Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "draft.update",
+      "target": "component:author.indicators",
+      "before": {
+        "visible": false
+      },
+      "after": null
+    },
+    {
+      "at": "2026-12-09T20:39:04.213Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "draft.rollback",
+      "target": "all",
+      "before": {
+        "components": {
+          "project.related": {
+            "visible": false
+          },
+          "project.hero": {
+            "items": [
+              "photo",
+              "territory",
+              "status",
+              "area",
+              "period",
+              "progress",
+              "funder"
+            ]
+          },
+          "author.hero": {
+            "items": [
+              "degree",
+              "mainGroup",
+              "category",
+              "centerMedal",
+              "groups",
+              "centers"
+            ]
+          },
+          "project.framework": {
+            "items": [
+              "objective",
+              "problem",
+              "solution",
+              "beneficiaries",
+              "results",
+              "ods"
+            ]
+          },
+          "author.byYear": {
+            "visible": false
+          },
+          "author.indicators": {
+            "visible": false
+          }
+        },
+        "texts": {}
+      },
+      "after": {
+        "components": {
+          "project.related": {
+            "visible": false
+          },
+          "project.hero": {
+            "items": [
+              "photo",
+              "territory",
+              "status",
+              "area",
+              "period",
+              "progress",
+              "funder"
+            ]
+          },
+          "author.hero": {
+            "items": [
+              "degree",
+              "mainGroup",
+              "category",
+              "centerMedal",
+              "groups",
+              "centers"
+            ]
+          },
+          "project.framework": {
+            "items": [
+              "objective",
+              "problem",
+              "solution",
+              "beneficiaries",
+              "results",
+              "ods"
+            ]
+          },
+          "author.byYear": {
+            "visible": false
+          },
+          "author.indicators": {
+            "visible": false
+          }
+        },
+        "texts": {}
+      }
+    },
+    {
+      "at": "2026-12-09T20:38:21.553Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "publish",
+      "target": "all",
+      "before": 1,
+      "after": [
+        "component:author.indicators"
+      ]
+    },
+    {
+      "at": "2026-12-09T20:38:16.188Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "draft.update",
+      "target": "component:author.indicators",
+      "before": null,
+      "after": {
+        "visible": false
+      }
+    },
+    {
+      "at": "2026-12-09T20:37:23.206Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "publish",
+      "target": "all",
+      "before": 1,
+      "after": [
+        "component:author.byYear"
+      ]
+    },
+    {
+      "at": "2026-12-09T20:37:19.092Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "draft.update",
+      "target": "component:author.byYear",
+      "before": null,
+      "after": {
+        "visible": false
+      }
+    },
+    {
+      "at": "2026-12-09T20:33:45.386Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "publish",
+      "target": "all",
+      "before": 1,
+      "after": [
+        "component:project.framework"
+      ]
+    },
+    {
+      "at": "2026-12-09T20:33:40.937Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "draft.update",
+      "target": "component:project.framework",
+      "before": null,
+      "after": {
+        "items": [
+          "objective",
+          "problem",
+          "solution",
+          "beneficiaries",
+          "results",
+          "ods"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-09T20:32:27.252Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "publish",
+      "target": "all",
+      "before": 1,
+      "after": [
+        "component:projects.list"
+      ]
+    },
+    {
+      "at": "2026-12-09T20:32:24.336Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "draft.update",
+      "target": "component:projects.list",
+      "before": {
+        "items": [
+          "team",
+          "center",
+          "year",
+          "status"
+        ]
+      },
+      "after": null
+    },
+    {
+      "at": "2026-12-09T20:30:51.268Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "publish",
+      "target": "all",
+      "before": 4,
+      "after": [
+        "component:author.hero",
+        "component:project.hero",
+        "component:project.related",
+        "component:projects.list"
+      ]
+    },
+    {
+      "at": "2026-12-09T20:30:48.161Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "draft.update",
+      "target": "component:author.hero",
+      "before": null,
+      "after": {
+        "items": [
+          "degree",
+          "mainGroup",
+          "category",
+          "centerMedal",
+          "groups",
+          "centers"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-09T20:29:27.999Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "draft.update",
+      "target": "component:project.hero",
+      "before": null,
+      "after": {
+        "items": [
+          "photo",
+          "territory",
+          "status",
+          "area",
+          "period",
+          "progress",
+          "funder"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-09T20:27:53.495Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "draft.update",
+      "target": "component:author.hero",
+      "before": {
+        "items": [
+          "category",
+          "centerMedal",
+          "groups",
+          "centers"
+        ]
+      },
+      "after": null
+    },
+    {
+      "at": "2026-12-09T20:27:43.948Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "draft.update",
+      "target": "component:author.hero",
+      "before": {
+        "items": [
+          "degree",
+          "category",
+          "centerMedal",
+          "groups",
+          "centers"
+        ]
+      },
+      "after": {
+        "items": [
+          "category",
+          "centerMedal",
+          "groups",
+          "centers"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-09T20:27:24.427Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "draft.update",
+      "target": "component:author.hero",
+      "before": {
+        "items": [
+          "degree",
+          "mainGroup",
+          "category",
+          "centerMedal",
+          "groups",
+          "centers"
+        ]
+      },
+      "after": {
+        "items": [
+          "degree",
+          "category",
+          "centerMedal",
+          "groups",
+          "centers"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-09T20:26:16.151Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "draft.update",
+      "target": "component:author.hero",
+      "before": null,
+      "after": {
+        "items": [
+          "degree",
+          "mainGroup",
+          "category",
+          "centerMedal",
+          "groups",
+          "centers"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-09T20:24:40.318Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "draft.update",
+      "target": "component:projects.list",
+      "before": null,
+      "after": {
+        "items": [
+          "team",
+          "center",
+          "year",
+          "status"
+        ]
+      }
+    },
+    {
+      "at": "2026-12-09T20:23:55.198Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "draft.update",
+      "target": "component:project.related",
+      "before": null,
+      "after": {
+        "visible": false
+      }
+    },
+    {
+      "at": "2026-12-09T20:23:53.059Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "draft.update",
+      "target": "component:project.related",
+      "before": {
+        "items": [
+          "team",
+          "allies",
+          "centers"
+        ]
+      },
+      "after": null
+    },
+    {
+      "at": "2026-12-09T20:23:01.472Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "draft.update",
+      "target": "component:project.related",
+      "before": null,
+      "after": {
+        "items": [
+          "team",
+          "allies",
+          "centers"
+        ]
+      }
+    }
+  ]
+}
