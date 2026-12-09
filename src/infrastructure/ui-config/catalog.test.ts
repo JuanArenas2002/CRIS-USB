@@ -74,6 +74,7 @@ const CONFIGURABLE = [
   'news.people',
   'news.share',
   'layout.contact',
+  'layout.header',
 ];
 
 describe('catálogo: integridad', () => {
