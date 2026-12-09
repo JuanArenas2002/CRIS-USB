@@ -1,5 +1,5 @@
 {
-  "version": 56,
+  "version": 58,
   "draft": {
     "components": {
       "project.related": {
@@ -81,6 +81,20 @@
           "international",
           "correspondence",
           "link"
+        ]
+      },
+      "layout.header": {
+        "items": [
+          "centers",
+          "groups",
+          "authors",
+          "projects",
+          "products",
+          "relations",
+          "iraka",
+          "global",
+          "contact",
+          "language"
         ]
       }
     },
@@ -168,13 +182,132 @@
           "correspondence",
           "link"
         ]
+      },
+      "layout.header": {
+        "items": [
+          "centers",
+          "groups",
+          "authors",
+          "projects",
+          "products",
+          "relations",
+          "iraka",
+          "global",
+          "contact",
+          "language"
+        ]
       }
     },
     "texts": {}
   },
-  "publishedAt": "2026-12-09T21:16:11.966Z",
+  "publishedAt": "2026-12-09T21:58:02.803Z",
   "publishedBy": "Juan Arenas",
   "history": [
+    {
+      "version": 58,
+      "publishedAt": "2026-12-09T21:58:02.803Z",
+      "publishedBy": "Juan Arenas",
+      "config": {
+        "components": {
+          "project.related": {
+            "visible": false
+          },
+          "project.hero": {
+            "items": [
+              "photo",
+              "territory",
+              "status",
+              "area",
+              "period",
+              "progress",
+              "funder"
+            ]
+          },
+          "author.hero": {
+            "items": [
+              "degree",
+              "mainGroup",
+              "category",
+              "centerMedal",
+              "groups",
+              "centers"
+            ]
+          },
+          "project.framework": {
+            "items": [
+              "objective",
+              "problem",
+              "solution",
+              "beneficiaries",
+              "results",
+              "ods"
+            ]
+          },
+          "author.byYear": {
+            "visible": false
+          },
+          "author.typologies": {
+            "visible": false,
+            "items": []
+          },
+          "group.typologies": {
+            "visible": false
+          },
+          "group.indicators": {
+            "items": [
+              "members",
+              "trajectory",
+              "publications"
+            ]
+          },
+          "home.highlights": {
+            "visible": false
+          },
+          "home.recent": {
+            "visible": false
+          },
+          "production.table": {
+            "items": [
+              "year",
+              "title",
+              "type",
+              "subtype",
+              "link"
+            ]
+          },
+          "products.table": {
+            "items": [
+              "rank",
+              "score",
+              "title",
+              "year",
+              "type",
+              "journal",
+              "language",
+              "openAccess",
+              "international",
+              "correspondence",
+              "link"
+            ]
+          },
+          "layout.header": {
+            "items": [
+              "centers",
+              "groups",
+              "authors",
+              "projects",
+              "products",
+              "relations",
+              "iraka",
+              "global",
+              "contact",
+              "language"
+            ]
+          }
+        },
+        "texts": {}
+      }
+    },
     {
       "version": 56,
       "publishedAt": "2026-12-09T21:16:11.966Z",
@@ -976,6 +1109,43 @@
     }
   ],
   "audit": [
+    {
+      "at": "2026-12-09T21:58:02.803Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "publish",
+      "target": "all",
+      "before": 1,
+      "after": [
+        "component:layout.header"
+      ]
+    },
+    {
+      "at": "2026-12-09T21:57:59.202Z",
+      "actor": {
+        "id": 1,
+        "name": "Juan Arenas"
+      },
+      "action": "draft.update",
+      "target": "component:layout.header",
+      "before": null,
+      "after": {
+        "items": [
+          "centers",
+          "groups",
+          "authors",
+          "projects",
+          "products",
+          "relations",
+          "iraka",
+          "global",
+          "contact",
+          "language"
+        ]
+      }
+    },
     {
       "at": "2026-12-09T21:16:11.966Z",
       "actor": {

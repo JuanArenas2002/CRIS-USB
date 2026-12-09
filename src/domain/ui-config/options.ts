@@ -347,5 +347,37 @@ export const CATALOG_OPTIONS: Readonly<Record<string, ComponentOptions>> = {
       fixed: true,
     },
   },
+  // Cabecera: opciones del menú (escritorio y móvil), botón de contacto y selector de idioma.
+  'layout.header': {
+    items: {
+      all: [
+        'centers',
+        'groups',
+        'authors',
+        'projects',
+        'products',
+        'relations',
+        'news',
+        'iraka',
+        'global',
+        'contact',
+        'language',
+      ],
+      defaults: [
+        'centers',
+        'groups',
+        'authors',
+        'projects',
+        'products',
+        'relations',
+        'news',
+        'iraka',
+        'global',
+        'contact',
+        'language',
+      ],
+      fixed: true,
+    },
+  },
   'layout.contact': { hideable: true },
 };
