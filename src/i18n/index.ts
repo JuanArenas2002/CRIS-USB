@@ -2,6 +2,8 @@ import i18n from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next } from 'react-i18next';
 import es from './locales/es';
+import { nestTexts } from '@/domain/ui-config/ui-config';
+import type { UiConfig } from '@/domain/ui-config/ui-config';
 
 /** Para sumar un idioma: su catálogo (tipado como `typeof es`) y una entrada aquí. */
 export const LANGUAGES = [
@@ -37,7 +39,8 @@ void i18n
   .init({
     // Solo español en el bundle (prerender y casi todas las visitas); inglés y portugués se descargan al
     // elegirlos o si el navegador los pide (ver loadLanguage): ≈19 KB menos para cada visitante.
-    resources: { es },
+    // Copia: i18next usa el objeto por referencia y addResourceBundle lo mutaría; el admin lee `es` original.
+    resources: { es: structuredClone(es) },
     // El prerender (Node) siempre es español: el HTML indexado y la URL canónica no cambian por idioma.
     // Los rastreadores, también: es el contenido que ya está indexado.
     lng: isBrowser && !isCrawler ? undefined : DEFAULT_LANGUAGE,
@@ -49,7 +52,8 @@ void i18n
     defaultNS: 'common',
     initAsync: false,
     interpolation: { escapeValue: false }, // React ya escapa
-    react: { useSuspense: false },
+    // 'added': addResourceBundle (reemplazos de texto del admin) vuelve a pintar los componentes.
+    react: { useSuspense: false, bindI18nStore: 'added' },
     detection: {
       order: ['localStorage', 'navigator'],
       lookupLocalStorage: LANGUAGE_STORAGE_KEY,
@@ -71,6 +75,28 @@ export async function loadLanguage(lng?: string) {
   const { default: bundle } = await load();
   for (const [ns, resources] of Object.entries(bundle))
     i18n.addResourceBundle(code, ns, resources, true, true);
+  applyLanguageOverrides(code); // los reemplazos van después del catálogo base para ganarle
+}
+
+// Reemplazos de texto publicados (config de UI), por idioma. Los de idiomas aún no descargados esperan aquí:
+// aplicarlos antes crearía el bundle y hasResourceBundle dejaría de descargar el catálogo completo.
+let overrides: UiConfig['texts'] = {};
+
+function applyLanguageOverrides(code: string) {
+  const flat = overrides[code as keyof UiConfig['texts']];
+  if (!flat) return;
+  for (const [ns, data] of Object.entries(nestTexts(flat)))
+    i18n.addResourceBundle(code, ns, data, true, true);
+}
+
+/**
+ * Aplica los textos de la config publicada. Idiomas con catálogo cargado: al momento; el resto: al cargarlo.
+ * ponytail: quitar un reemplazo ya aplicado requiere recargar la página (los visitantes reciben la config al cargar).
+ */
+export function applyTextOverrides(texts: UiConfig['texts']) {
+  overrides = texts;
+  for (const code of Object.keys(texts))
+    if (i18n.hasResourceBundle(code, 'common')) applyLanguageOverrides(code);
 }
 
 // changeLanguage siempre espera su catálogo: el selector y quien lo llame ven el idioma completo, sin claves.

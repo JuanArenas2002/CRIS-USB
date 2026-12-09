@@ -12,14 +12,13 @@ export type PublicationFilters = Omit<PublicationQuery, 'pageSize'>;
 /** Ranking de publicaciones (/productos) como queries de TanStack Query. */
 export function publicationQueries(repo: PublicationRepository) {
   return {
-    list: (f: PublicationFilters) =>
+    /** `size` = tamaño de página (por defecto el original; la clave de caché solo cambia si es otro). */
+    list: (f: PublicationFilters, size: number = PUBLICATIONS_PAGE_SIZE) =>
       queryOptions({
-        queryKey: ['publications', 'list', f],
+        queryKey:
+          size === PUBLICATIONS_PAGE_SIZE ? ['publications', 'list', f] : ['publications', 'list', f, size],
         queryFn: ({ signal }) =>
-          repo.list(
-            { ...f, search: f.search?.trim() || undefined, pageSize: PUBLICATIONS_PAGE_SIZE },
-            signal,
-          ),
+          repo.list({ ...f, search: f.search?.trim() || undefined, pageSize: size }, signal),
         placeholderData: keepPreviousData,
       }),
     /** Conteo por año con los mismos filtros de la lista (sin orden ni página). */

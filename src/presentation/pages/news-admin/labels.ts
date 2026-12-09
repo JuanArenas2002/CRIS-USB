@@ -20,6 +20,15 @@ export const moduleLabel = label({
   news: 'Noticias',
   iam: 'Usuarios y accesos',
   organization: 'Dependencias',
+  portal: 'Portal público',
+});
+
+/** Permisos del módulo del portal. */
+export const portalPermissionLabel = label({
+  'portal.view': 'Consultar el portal',
+  'portal.edit': 'Editar el borrador',
+  'portal.publish': 'Publicar cambios',
+  'portal.admin': 'Descartar borrador y restaurar versiones',
 });
 
 /** Acciones del historial editorial. */

@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { displayName } from '@/domain/authors/author';
 import type { Project } from '@/domain/projects/project';
 import { Icon } from '@/presentation/components/ui/Icon';
-import { TEAM_PREVIEW, splitUrls } from './project-model';
+import { useComponentConfig } from '@/presentation/hooks/use-ui-config';
+import { splitUrls } from './project-model';
 
 export const card = 'rounded-2xl border border-border-subtle/70 bg-surface-container-lowest shadow-sm';
 
@@ -84,8 +85,9 @@ export function Linkified({ text }: { text: string }) {
 export function TeamList({ team }: { team: Project['team'] }) {
   const { t } = useTranslation('projects');
   const [showAll, setShowAll] = useState(false);
-  const hidden = team.length - TEAM_PREVIEW;
-  const visible = showAll || hidden <= 0 ? team : team.slice(0, TEAM_PREVIEW);
+  const preview = useComponentConfig('project.team').limit!;
+  const hidden = team.length - preview;
+  const visible = showAll || hidden <= 0 ? team : team.slice(0, preview);
   return (
     <div>
       <ul id="project-team" className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">

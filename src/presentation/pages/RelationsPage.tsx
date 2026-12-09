@@ -1,14 +1,13 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useState, type ComponentProps } from 'react';
 import { useSearchParams } from 'react-router';
 import { Trans, useTranslation } from 'react-i18next';
-import { scopusProductType, type Product } from '@/domain/authors/author';
 import {
   FIRST_RELATIONS_YEAR,
   HEAT_BINS,
   type CountryCollaboration,
   type CountryPublication,
 } from '@/domain/relations/relations';
-import { ProductRows } from '@/presentation/components/authors/ProductsTable';
+import { PublicationsTable } from '@/presentation/pages/products/PublicationsTable';
 import { ErrorState } from '@/presentation/components/feedback/Feedback';
 import { ContactCta } from '@/presentation/components/layout/ContactCta';
 import { Flag, countryName } from '@/presentation/components/relations/Flag';
@@ -17,6 +16,7 @@ import { FilterSelect } from '@/presentation/components/ui/FilterSelect';
 import { Icon } from '@/presentation/components/ui/Icon';
 import { useDocumentMetadata } from '@/presentation/hooks/use-document-metadata';
 import { useLabels } from '@/presentation/hooks/use-labels';
+import { useComponentConfig } from '@/presentation/hooks/use-ui-config';
 import { useCollaborationMap, useCountryPublications } from '@/presentation/hooks/use-relations';
 import { activeLocale } from '@/i18n';
 import { Trajectory } from '@/presentation/components/ui/Trajectory';
@@ -24,14 +24,13 @@ import { Trajectory } from '@/presentation/components/ui/Trajectory';
 // El mapa (d3-geo + geometría mundial, ~130 KB) solo se descarga en esta página.
 const WorldHeatmap = lazy(() => import('@/presentation/components/relations/WorldHeatmap'));
 
-const TOP = 10;
-const PAGE = 25;
 const card = 'rounded-2xl bg-surface-container-lowest shadow-sm ring-1 ring-border-subtle';
 
 /** Relacionamiento: mapa de calor de publicaciones en coautoría por país y año. */
 export function RelationsPage() {
   const { t } = useTranslation(['relations', 'common']);
   const { number } = useLabels();
+  const top = useComponentConfig('relations.top').limit!;
   const [params, setParams] = useSearchParams();
   const raw = Number(params.get('anio'));
   const thisYear = new Date().getFullYear();
@@ -180,7 +179,7 @@ export function RelationsPage() {
                   <p className="text-body-sm text-neutral-muted">{t('empty')}</p>
                 ) : (
                   <ol className="flex flex-col gap-0.5">
-                    {countries.slice(0, TOP).map((c, i) => (
+                    {countries.slice(0, top).map((c, i) => (
                       <li key={c.iso3}>
                         <button
                           type="button"
@@ -225,31 +224,19 @@ export function RelationsPage() {
   );
 }
 
-/** Publicación con un país → fila de la tabla de productos del portal (mismo estándar visual). */
-function useAsProduct() {
-  const { t } = useTranslation(['relations', 'publications']);
-  return (p: CountryPublication): Product => ({
-    key: p.eid,
-    typology: 'GNC',
-    type: scopusProductType(p.docType),
-    title: p.title,
-    authors: null,
-    year: p.year,
-    venue: p.journal,
-    index: [
-      p.partners.length
-        ? t('relations:partners', { list: p.partners.slice(0, 2).join(', '), count: p.partners.length })
-        : null,
-    ]
-      .filter(Boolean)
-      .join(' · '),
-    citations: p.citations,
-    doi: p.doi,
-    url: p.doi
-      ? `https://doi.org/${p.doi}`
-      : `https://www.scopus.com/record/display.uri?eid=${p.eid}&origin=resultslist`,
-  });
-}
+/** Más citadas primero (el impacto que trae esta API). */
+const byImpact = (pubs: CountryPublication[]) => [...pubs].sort((a, b) => b.citations - a.citations);
+
+/** Publicación con un país → fila de la misma tabla de /productos. */
+const toRow = (p: CountryPublication) => ({
+  eid: p.eid,
+  title: p.title,
+  doi: p.doi,
+  year: p.year,
+  type: p.docType,
+  journal: p.journal,
+  citations: p.citations,
+});
 
 function CountryPublications({
   country,
@@ -264,9 +251,9 @@ function CountryPublications({
 }) {
   const { t } = useTranslation('relations');
   const { number } = useLabels();
-  const asProduct = useAsProduct();
+  const { items: columns, limit: page } = useComponentConfig('relations.countryTable');
   const { data, isError, error, refetch } = useCountryPublications(country.iso3, year);
-  const [limit, setLimit] = useState(PAGE);
+  const [limit, setLimit] = useState(page!);
 
   return (
     <section aria-labelledby="country-title" className={`${card} flex flex-col gap-4 p-5 md:p-6`}>
@@ -279,7 +266,7 @@ function CountryPublications({
             </h2>
             <p className="text-body-sm text-neutral-muted">
               {t('publications', { count: country.publications, value: number(country.publications) })}
-              {year ? ` · ${year}` : ` · ${t('allYears')}`}
+              {year ? ` · ${year}` : ` · ${t('allYears')}`} · {t('orderedByImpact')}
             </p>
           </div>
         </div>
@@ -302,15 +289,19 @@ function CountryPublications({
         />
       ) : (
         <div className="overflow-hidden rounded-xl ring-1 ring-border-subtle">
-          <ProductRows hideType products={data.slice(0, limit).map(asProduct)} />
+          <PublicationsTable
+            caption={t('publicationsCaption')}
+            columns={columns as ComponentProps<typeof PublicationsTable>['columns']}
+            items={byImpact(data).slice(0, limit).map(toRow)}
+          />
           {data.length > limit ? (
             <div className="border-t border-surface-cream-alt p-3 text-center">
               <button
                 type="button"
-                onClick={() => setLimit((l) => l + PAGE)}
+                onClick={() => setLimit((l) => l + page!)}
                 className="inline-flex items-center gap-1 rounded-lg px-4 py-2 text-label-md font-semibold text-secondary hover:bg-surface-cream-alt"
               >
-                {t('more', { count: Math.min(PAGE, data.length - limit) })}
+                {t('more', { count: Math.min(page!, data.length - limit) })}
                 <Icon name="expand_more" className="text-[18px]" />
               </button>
             </div>

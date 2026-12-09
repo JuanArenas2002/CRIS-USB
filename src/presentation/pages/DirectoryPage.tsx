@@ -6,6 +6,7 @@ import { DirectoryHero } from '@/presentation/components/authors/DirectoryHero';
 import { ContactCta } from '@/presentation/components/layout/ContactCta';
 import { EmptyState, ErrorState, feedbackButtonClass } from '@/presentation/components/feedback/Feedback';
 import { UsbIndexInfo } from '@/presentation/components/authors/UsbIndexInfo';
+import { Configurable } from '@/presentation/components/ui/Configurable';
 import { Icon } from '@/presentation/components/ui/Icon';
 import { RANKING_TIERS, groupByCenter, type Author, type RankingTier } from '@/domain/authors/author';
 import { withBaseUrl } from '@/shared/base';
@@ -114,7 +115,9 @@ export function DirectoryPage() {
                   </button>
                 ))}
               </div>
-              <UsbIndexInfo />
+              <Configurable id="authors.usbIndex">
+                <UsbIndexInfo />
+              </Configurable>
               <p
                 aria-live="polite"
                 className="inline-flex items-center gap-2 rounded-full bg-badge-sage-bg px-3.5 py-1.5 text-label-md font-semibold text-badge-sage-text"

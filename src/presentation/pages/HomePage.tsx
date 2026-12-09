@@ -5,6 +5,7 @@ import { HomeHighlights } from '@/presentation/components/home/HomeHighlights';
 import { HomeRecent } from '@/presentation/components/home/HomeRecent';
 import { ResearchIndicators } from '@/presentation/components/home/ResearchIndicators';
 import { TerritoryBanner } from '@/presentation/components/home/TerritoryBanner';
+import { Configurable } from '@/presentation/components/ui/Configurable';
 import { useDocumentMetadata } from '@/presentation/hooks/use-document-metadata';
 import { useResearchIndicators } from '@/presentation/hooks/use-research-indicators';
 import { isDirectorySearch } from '@/shared/navigation';
@@ -36,11 +37,20 @@ function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJson(websiteJsonLd) }} />
-      <HomeHero />
-      <ResearchIndicators indicators={indicators} />
+      <Configurable id="home.hero">
+        <HomeHero />
+      </Configurable>
+      <Configurable id="home.indicators">
+        <ResearchIndicators indicators={indicators} />
+      </Configurable>
+      {/* home.recent y home.areas comparten la sección; cada uno se oculta por separado dentro. */}
       <HomeRecent indicators={indicators} />
-      <TerritoryBanner />
-      <HomeHighlights />
+      <Configurable id="home.territory">
+        <TerritoryBanner />
+      </Configurable>
+      <Configurable id="home.highlights">
+        <HomeHighlights />
+      </Configurable>
     </>
   );
 }

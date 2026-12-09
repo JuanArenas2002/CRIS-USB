@@ -17,6 +17,8 @@ import { httpAuthorRepository } from '@/infrastructure/authors/http-author-repos
 import { httpPublicationRepository } from '@/infrastructure/publications/http-publication-repository';
 import { httpProjectRepository } from '@/infrastructure/projects/http-project-repository';
 import { createApiClient } from '@/infrastructure/http/api-client';
+import { publishedConfigSource } from '@/infrastructure/ui-config/ui-config-api';
+import { UiConfigSourceContext } from '@/presentation/hooks/use-ui-config';
 import i18n, { DEFAULT_LANGUAGE } from '@/i18n';
 import './styles/index.css';
 
@@ -63,9 +65,11 @@ const app = (
       projects={projects}
       relations={relations}
     >
-      <BrowserRouter basename={BASE || undefined}>
-        <AppRoutes />
-      </BrowserRouter>
+      <UiConfigSourceContext.Provider value={publishedConfigSource}>
+        <BrowserRouter basename={BASE || undefined}>
+          <AppRoutes />
+        </BrowserRouter>
+      </UiConfigSourceContext.Provider>
     </AppProviders>
   </StrictMode>
 );

@@ -23,6 +23,7 @@ import { TabBar } from '@/presentation/components/ui/TabBar';
 import { useAuthor } from '@/presentation/hooks/use-authors';
 import { useDocumentMetadata } from '@/presentation/hooks/use-document-metadata';
 import { useLabels } from '@/presentation/hooks/use-labels';
+import { useComponentConfig } from '@/presentation/hooks/use-ui-config';
 import { safeJson } from '@/shared/seo';
 import { NotFoundPage } from './NotFoundPage';
 import { ProfileAside } from './author/ProfileAside';
@@ -77,6 +78,11 @@ function Profile({ author }: { author: AuthorProfile }) {
   const groups = orderedGroups(author);
   const ods = inheritOds(groups);
   const centers = author.centers ?? [];
+  // Aside según la config: oculto, o sin bloque visible con datos, equivale a no tener aside (sin hueco).
+  const aside = useComponentConfig('author.aside');
+  const asideProfiles = aside.visible && aside.items.includes('profiles') ? profiles : [];
+  const asideOds = aside.visible && aside.items.includes('ods') ? ods : [];
+  const hasAside = asideProfiles.length > 0 || asideOds.length > 0;
 
   const [params, setParams] = useSearchParams();
   const tab: ProfileTab = params.get('tab') === 'produccion' ? 'produccion' : 'perfil';
@@ -132,14 +138,8 @@ function Profile({ author }: { author: AuthorProfile }) {
       <div className="container-page mt-gutter flex flex-col gap-gutter">
         {/* 1. Tarjeta principal del perfil y, a la derecha, perfiles académicos y ODS */}
         <div className="grid grid-cols-1 gap-gutter xl:grid-cols-12">
-          <ProfileHero
-            author={author}
-            name={name}
-            groups={groups}
-            centers={centers}
-            hasAside={profiles.length > 0 || ods.length > 0}
-          />
-          {profiles.length || ods.length ? <ProfileAside profiles={profiles} ods={ods} /> : null}
+          <ProfileHero author={author} name={name} groups={groups} centers={centers} hasAside={hasAside} />
+          {hasAside ? <ProfileAside profiles={asideProfiles} ods={asideOds} /> : null}
         </div>
 
         {/* 2. Pestañas */}

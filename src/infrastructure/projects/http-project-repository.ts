@@ -4,7 +4,7 @@ import { ApiError, type ApiGet } from '@/infrastructure/http/api-client';
 
 // Contrato del BFF `/api/projects` y `/api/projects/{id}` (proyección pública de scripts/projects-source.ts).
 const text = z.string().nullable();
-const projectSchema = z.object({
+export const projectSchema = z.object({
   id: z.number().int(),
   code: z.string(),
   title: z.string(),

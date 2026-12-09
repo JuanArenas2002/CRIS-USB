@@ -15,6 +15,7 @@ import { Marker } from '@/presentation/components/ui/Trajectory';
 import { ClearFilters, FilterSelect } from '@/presentation/components/ui/FilterSelect';
 import { useDocumentMetadata } from '@/presentation/hooks/use-document-metadata';
 import { useLabels } from '@/presentation/hooks/use-labels';
+import { useShown } from '@/presentation/hooks/use-ui-config';
 import { useProjects } from '@/presentation/hooks/use-projects';
 import { useCenters } from '@/presentation/hooks/use-centers';
 import { displayName, initials, slugify } from '@/domain/authors/author';
@@ -56,11 +57,27 @@ export function ProjectStatus({ status }: { status: string | null }) {
 }
 
 const COLS = 'lg:grid-cols-[8rem_minmax(0,1fr)_12rem_9rem_4rem_3.5rem_8rem]';
+const COL_WIDTHS = { photo: '8rem', team: '12rem', center: '9rem', year: '4rem', status: '3.5rem' } as const;
+const HERO_COLS = ['', 'sm:grid-cols-1', 'sm:grid-cols-2', 'sm:grid-cols-3', 'sm:grid-cols-4'];
+
+/** Plantilla del grid (cabecera y filas) solo con las columnas visibles; con todas, la clase de siempre. */
+function listGrid(show: (key: string) => boolean): { className: string; style?: React.CSSProperties } {
+  const widths = (['photo', 'title', 'team', 'center', 'year', 'status'] as const)
+    .filter((k) => k === 'title' || show(k))
+    .map((k) => (k === 'title' ? 'minmax(0,1fr)' : COL_WIDTHS[k]));
+  if (widths.length === 6) return { className: COLS };
+  return {
+    className: 'lg:grid-cols-(--project-cols)',
+    style: { '--project-cols': [...widths, '8rem'].join(' ') } as React.CSSProperties,
+  };
+}
 
 export function ProjectsPage() {
   const { data, isError, error, refetch } = useProjects();
   const { t } = useTranslation(['projects', 'common']);
   const labels = useLabels();
+  const showHero = useShown('projects.hero');
+  const showList = useShown('projects.list');
   const [params, setParams] = useSearchParams();
   const filters: ProjectFilters = {
     search: params.get('q') ?? '',
@@ -113,6 +130,33 @@ export function ProjectsPage() {
     },
   };
 
+  const heroStats = [
+    {
+      key: 'total',
+      label: t('statTotal'),
+      value: projects.length,
+      accent: 'text-surface-container-lowest',
+    },
+    {
+      key: 'running',
+      label: t('statRunning'),
+      value: projects.filter(isRunning).length,
+      accent: 'text-primary-fixed-dim',
+    },
+    {
+      key: 'centers',
+      label: t('statCenters'),
+      value: distinct(projects.flatMap((p) => p.centers)).length,
+      accent: 'text-secondary-fixed',
+    },
+    {
+      key: 'products',
+      label: t('statProducts'),
+      value: projects.reduce((n, p) => n + p.products.length, 0),
+      accent: 'text-tertiary-fixed',
+    },
+  ].filter((s) => showHero(s.key));
+
   return (
     <>
       {jsonLd ? (
@@ -140,41 +184,20 @@ export function ProjectsPage() {
             </h1>
             <p className="text-body-lg text-primary-fixed-dim">{t('lead')}</p>
           </div>
-          <dl className="grid grid-cols-2 gap-4 border-t border-primary-container pt-2 sm:grid-cols-4">
-            {[
-              {
-                key: 'total',
-                label: t('statTotal'),
-                value: projects.length,
-                accent: 'text-surface-container-lowest',
-              },
-              {
-                key: 'running',
-                label: t('statRunning'),
-                value: projects.filter(isRunning).length,
-                accent: 'text-primary-fixed-dim',
-              },
-              {
-                key: 'centers',
-                label: t('statCenters'),
-                value: distinct(projects.flatMap((p) => p.centers)).length,
-                accent: 'text-secondary-fixed',
-              },
-              {
-                key: 'products',
-                label: t('statProducts'),
-                value: projects.reduce((n, p) => n + p.products.length, 0),
-                accent: 'text-tertiary-fixed',
-              },
-            ].map((s) => (
-              <div key={s.key} className="flex flex-col-reverse">
-                <dt className="text-label-sm text-primary-fixed-dim">{s.label}</dt>
-                <dd className={`text-stat-metric font-bold ${s.accent}`}>
-                  {data ? labels.number(s.value) : '—'}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          {heroStats.length ? (
+            <dl
+              className={`grid grid-cols-2 gap-4 border-t border-primary-container pt-2 ${HERO_COLS[heroStats.length]}`}
+            >
+              {heroStats.map((s) => (
+                <div key={s.key} className="flex flex-col-reverse">
+                  <dt className="text-label-sm text-primary-fixed-dim">{s.label}</dt>
+                  <dd className={`text-stat-metric font-bold ${s.accent}`}>
+                    {data ? labels.number(s.value) : '—'}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
         </div>
       </section>
 
@@ -234,7 +257,7 @@ export function ProjectsPage() {
 
           {data ? (
             visible.length ? (
-              <ProjectList projects={visible} />
+              <ProjectList projects={visible} show={showList} />
             ) : (
               <EmptyState
                 title={t('emptyTitle')}
@@ -264,25 +287,33 @@ export function ProjectsPage() {
 }
 
 /** Lista de proyectos (también en la ficha de cada centro). */
-export function ProjectList({ projects }: { projects: Project[] }) {
+export function ProjectList({
+  projects,
+  show = () => true,
+}: {
+  projects: Project[];
+  show?: (key: string) => boolean;
+}) {
   const { t } = useTranslation('projects');
+  const grid = listGrid(show);
   return (
     <div className="overflow-hidden rounded-2xl bg-surface-container-lowest shadow-sm ring-1 ring-border-subtle">
       <div
         aria-hidden="true"
-        className={`hidden gap-4 border-b border-border-subtle px-5 py-3 text-[10px] font-semibold tracking-wider text-neutral-muted uppercase lg:grid ${COLS}`}
+        className={`hidden gap-4 border-b border-border-subtle px-5 py-3 text-[10px] font-semibold tracking-wider text-neutral-muted uppercase lg:grid ${grid.className}`}
+        style={grid.style}
       >
-        <span>{t('table.photo')}</span>
+        {show('photo') && <span>{t('table.photo')}</span>}
         <span>{t('table.title')}</span>
-        <span>{t('table.team')}</span>
-        <span>{t('table.center')}</span>
-        <span>{t('table.year')}</span>
-        <span>{t('table.status')}</span>
+        {show('team') && <span>{t('table.team')}</span>}
+        {show('center') && <span>{t('table.center')}</span>}
+        {show('year') && <span>{t('table.year')}</span>}
+        {show('status') && <span>{t('table.status')}</span>}
         <span />
       </div>
       <ul className="divide-y divide-border-subtle">
         {projects.map((p) => (
-          <ProjectRow key={p.id} project={p} />
+          <ProjectRow key={p.id} project={p} show={show} grid={grid} />
         ))}
       </ul>
     </div>
@@ -344,19 +375,30 @@ function TeamSummary({ team }: { team: Project['team'] }) {
 }
 
 /** Fila de la lista: foto principal, título, centro, año, estado y «Ver detalle»; toda la fila enlaza. */
-function ProjectRow({ project: p }: { project: Project }) {
+function ProjectRow({
+  project: p,
+  show,
+  grid,
+}: {
+  project: Project;
+  show: (key: string) => boolean;
+  grid: ReturnType<typeof listGrid>;
+}) {
   const { t } = useTranslation('projects');
   return (
     <li
-      className={`group relative grid grid-cols-[6rem_1fr] items-center gap-4 px-4 py-4 transition-colors hover:bg-surface-cream-alt/60 lg:px-5 ${COLS}`}
+      className={`group relative grid ${show('photo') ? 'grid-cols-[6rem_1fr]' : 'grid-cols-1'} items-center gap-4 px-4 py-4 transition-colors hover:bg-surface-cream-alt/60 lg:px-5 ${grid.className}`}
+      style={grid.style}
     >
-      <span className="aspect-[4/3] overflow-hidden rounded-xl bg-surface-dark-forest">
-        {p.photoUrl ? (
-          <img src={withBaseUrl(p.photoUrl)} alt="" loading="lazy" className="h-full w-full object-cover" />
-        ) : (
-          <Marker />
-        )}
-      </span>
+      {show('photo') && (
+        <span className="aspect-[4/3] overflow-hidden rounded-xl bg-surface-dark-forest">
+          {p.photoUrl ? (
+            <img src={withBaseUrl(p.photoUrl)} alt="" loading="lazy" className="h-full w-full object-cover" />
+          ) : (
+            <Marker />
+          )}
+        </span>
+      )}
 
       <div className="min-w-0">
         <h2 className="text-body-md font-semibold text-on-surface group-hover:text-primary">
@@ -368,26 +410,38 @@ function ProjectRow({ project: p }: { project: Project }) {
           </Link>
         </h2>
         {/* En móvil y tableta, los datos de las columnas van en esta línea. */}
-        <p className="mt-1 flex items-center gap-2 text-label-sm text-neutral-muted lg:hidden">
-          {p.year ?? ''}
-          <ProjectCenters names={p.centers} />
-          <ProjectStatus status={p.status} />
-        </p>
-        <div className="mt-1.5 lg:hidden">
-          <TeamSummary team={p.team} />
-        </div>
+        {(show('year') || show('center') || show('status')) && (
+          <p className="mt-1 flex items-center gap-2 text-label-sm text-neutral-muted lg:hidden">
+            {show('year') && (p.year ?? '')}
+            {show('center') && <ProjectCenters names={p.centers} />}
+            {show('status') && <ProjectStatus status={p.status} />}
+          </p>
+        )}
+        {show('team') && (
+          <div className="mt-1.5 lg:hidden">
+            <TeamSummary team={p.team} />
+          </div>
+        )}
       </div>
 
-      <div className="hidden min-w-0 lg:block">
-        <TeamSummary team={p.team} />
-      </div>
-      <div className="hidden lg:block">
-        <ProjectCenters names={p.centers} />
-      </div>
-      <p className="hidden text-body-sm font-semibold text-on-surface lg:block">{p.year ?? '—'}</p>
-      <p className="hidden lg:block">
-        <ProjectStatus status={p.status} />
-      </p>
+      {show('team') && (
+        <div className="hidden min-w-0 lg:block">
+          <TeamSummary team={p.team} />
+        </div>
+      )}
+      {show('center') && (
+        <div className="hidden lg:block">
+          <ProjectCenters names={p.centers} />
+        </div>
+      )}
+      {show('year') && (
+        <p className="hidden text-body-sm font-semibold text-on-surface lg:block">{p.year ?? '—'}</p>
+      )}
+      {show('status') && (
+        <p className="hidden lg:block">
+          <ProjectStatus status={p.status} />
+        </p>
+      )}
       <span
         aria-hidden="true"
         className="hidden items-center justify-center gap-1 rounded-lg bg-primary px-3 py-2 text-label-md font-semibold text-on-primary transition-colors group-hover:bg-secondary lg:inline-flex"

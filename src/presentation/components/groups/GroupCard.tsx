@@ -6,6 +6,9 @@ import { categoryTone } from './category-tone';
 import { GroupCenters } from './GroupCenters';
 import { GroupTypeIcon } from './GroupTypeIcon';
 import { Icon } from '@/presentation/components/ui/Icon';
+import { useShown } from '@/presentation/hooks/use-ui-config';
+
+const METRIC_COLS: Record<number, string> = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-3' };
 
 /**
  * Tarjeta resumida: lo esencial para elegir un grupo; el detalle vive en /grupos/:slug.
@@ -13,12 +16,18 @@ import { Icon } from '@/presentation/components/ui/Icon';
  */
 export function GroupCard({ group }: { group: Group }) {
   const { t } = useTranslation(['groups', 'common', 'authors']);
+  const show = useShown('groups.cards');
   const linked = hasPublicDetail(group);
   const metrics = [
-    { icon: 'link', label: t('card.lines'), value: group.lines.length || '—' },
-    { icon: 'event', label: t('card.founded'), value: group.foundedYear ?? '—' },
-    { icon: 'location_on', label: t('card.city'), value: group.city ? displayName(group.city) : '—' },
-  ];
+    { key: 'lines', icon: 'link', label: t('card.lines'), value: group.lines.length || '—' },
+    { key: 'founded', icon: 'event', label: t('card.founded'), value: group.foundedYear ?? '—' },
+    {
+      key: 'city',
+      icon: 'location_on',
+      label: t('card.city'),
+      value: group.city ? displayName(group.city) : '—',
+    },
+  ].filter((m) => show(m.key));
 
   return (
     <article className="group relative flex flex-col justify-between rounded-[24px] bg-surface-container-lowest p-4 shadow-[0_4px_20px_-2px_rgba(21,71,52,0.06),0_2px_6px_-1px_rgba(0,0,0,0.03)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_28px_-4px_rgba(21,71,52,0.12)] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
@@ -41,7 +50,7 @@ export function GroupCard({ group }: { group: Group }) {
             <p className="inline-flex rounded-full bg-primary-container/90 px-3 py-1 text-label-sm font-semibold tracking-wide">
               {group.code}
             </p>
-            <GroupTypeIcon group={group} />
+            {show('type') && <GroupTypeIcon group={group} />}
           </div>
         </div>
 
@@ -59,7 +68,7 @@ export function GroupCard({ group }: { group: Group }) {
               group.name
             )}
           </h3>
-          {group.leader ? (
+          {show('leader') && group.leader ? (
             <p className="mt-2 flex items-center gap-1.5 text-body-sm text-neutral-muted">
               <Icon name="person" className="text-[18px] text-primary" />
               <span>
@@ -68,24 +77,26 @@ export function GroupCard({ group }: { group: Group }) {
               </span>
             </p>
           ) : null}
-          <GroupCenters ids={group.centerIds} className="mt-3" />
+          {show('centers') && <GroupCenters ids={group.centerIds} className="mt-3" />}
         </div>
       </div>
 
       <div className="mt-4 flex flex-col gap-3">
-        <dl className="grid grid-cols-3 gap-2 rounded-[14px] bg-metric-bg p-3">
-          {metrics.map((m, i) => (
-            <div
-              key={m.label}
-              className={`flex min-w-0 flex-col ${i ? 'border-l border-surface-container pl-3' : ''}`}
-            >
-              <dt className="flex items-center gap-1 text-[10px] font-semibold tracking-wider text-neutral-muted uppercase">
-                <Icon name={m.icon} className="text-[14px] text-secondary" /> {m.label}
-              </dt>
-              <dd className="mt-0.5 text-[15px] leading-tight font-bold text-on-surface">{m.value}</dd>
-            </div>
-          ))}
-        </dl>
+        {metrics.length ? (
+          <dl className={`grid ${METRIC_COLS[metrics.length]} gap-2 rounded-[14px] bg-metric-bg p-3`}>
+            {metrics.map((m, i) => (
+              <div
+                key={m.label}
+                className={`flex min-w-0 flex-col ${i ? 'border-l border-surface-container pl-3' : ''}`}
+              >
+                <dt className="flex items-center gap-1 text-[10px] font-semibold tracking-wider text-neutral-muted uppercase">
+                  <Icon name={m.icon} className="text-[14px] text-secondary" /> {m.label}
+                </dt>
+                <dd className="mt-0.5 text-[15px] leading-tight font-bold text-on-surface">{m.value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
         {linked ? (
           <span
             aria-hidden="true"

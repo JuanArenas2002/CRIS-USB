@@ -1,4 +1,5 @@
 import { withBaseUrl } from '@/shared/base';
+import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { authorSlug, displayName } from '@/domain/authors/author';
@@ -6,6 +7,7 @@ import type { Center } from '@/domain/centers/center';
 import { odsOf, type OdsId } from '@/domain/ods/ods';
 import { Icon } from '@/presentation/components/ui/Icon';
 import { BrandIcon } from '@/presentation/components/ui/BrandIcon';
+import { useShown } from '@/presentation/hooks/use-ui-config';
 
 export const centerPath = (c: Pick<Center, 'id' | 'name'>) => `/centros/${authorSlug(c)}`;
 
@@ -67,14 +69,17 @@ export function OdsChips({ ods, max = 3 }: { ods: OdsId[]; max?: number }) {
   );
 }
 
+const METRIC_COLS: Record<number, string> = { 1: 'grid-cols-1', 2: 'grid-cols-2', 3: 'grid-cols-3' };
+
 /** Tarjeta del directorio: misma anatomía que GroupCard (la sigla ocupa el lugar de la categoría). */
 export function CenterCard({ center: c }: { center: Center }) {
   const { t } = useTranslation('centers');
+  const show = useShown('centers.list');
   const metrics = [
-    { icon: 'link', label: t('card.lines'), value: c.linesCount || '—' },
-    { icon: 'event', label: t('card.founded'), value: c.foundedYear ?? '—' },
-    { icon: 'location_on', label: t('card.city'), value: c.city ? displayName(c.city) : '—' },
-  ];
+    { key: 'lines', icon: 'link', label: t('card.lines'), value: c.linesCount || '—' },
+    { key: 'founded', icon: 'event', label: t('card.founded'), value: c.foundedYear ?? '—' },
+    { key: 'city', icon: 'location_on', label: t('card.city'), value: c.city ? displayName(c.city) : '—' },
+  ].filter((m) => show(m.key));
 
   return (
     <article className="group relative flex flex-col justify-between rounded-[24px] bg-surface-container-lowest p-4 shadow-[0_4px_20px_-2px_rgba(21,71,52,0.06),0_2px_6px_-1px_rgba(0,0,0,0.03)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_28px_-4px_rgba(21,71,52,0.12)] motion-reduce:transition-none motion-reduce:hover:translate-y-0">
@@ -109,7 +114,7 @@ export function CenterCard({ center: c }: { center: Center }) {
             <p className="inline-flex rounded-full bg-primary-container/90 px-3 py-1 text-label-sm font-semibold tracking-wide">
               {c.code}
             </p>
-            <CenterStatus size="sm" />
+            {show('status') && <CenterStatus size="sm" />}
           </div>
         </div>
 
@@ -123,7 +128,7 @@ export function CenterCard({ center: c }: { center: Center }) {
               {c.name}
             </Link>
           </h3>
-          {c.director ? (
+          {show('director') && c.director ? (
             <p className="mt-2 flex items-center gap-1.5 text-body-sm text-neutral-muted">
               <Icon name="person" className="text-[18px] text-primary" />
               <span>
@@ -132,31 +137,35 @@ export function CenterCard({ center: c }: { center: Center }) {
               </span>
             </p>
           ) : null}
-          <div className="mt-3">
-            <OdsChips ods={c.ods} />
-          </div>
+          {show('ods') && (
+            <div className="mt-3">
+              <OdsChips ods={c.ods} />
+            </div>
+          )}
         </div>
       </div>
 
       <div className="mt-4 flex flex-col gap-3">
-        <dl className="grid grid-cols-3 gap-2 rounded-[14px] bg-metric-bg p-3">
-          {metrics.map((m, i) => (
-            <div
-              key={m.label}
-              className={`flex min-w-0 flex-col ${i ? 'border-l border-surface-container pl-3' : ''}`}
-            >
-              <dt className="flex items-center gap-1 text-[10px] font-semibold tracking-wider text-neutral-muted uppercase">
-                <Icon name={m.icon} className="text-[14px] text-secondary" /> {m.label}
-              </dt>
-              <dd
-                className="mt-0.5 line-clamp-1 text-[15px] leading-tight font-bold text-on-surface"
-                title={String(m.value)}
+        {metrics.length > 0 && (
+          <dl className={`grid ${METRIC_COLS[metrics.length]} gap-2 rounded-[14px] bg-metric-bg p-3`}>
+            {metrics.map((m, i) => (
+              <div
+                key={m.label}
+                className={`flex min-w-0 flex-col ${i ? 'border-l border-surface-container pl-3' : ''}`}
               >
-                {m.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
+                <dt className="flex items-center gap-1 text-[10px] font-semibold tracking-wider text-neutral-muted uppercase">
+                  <Icon name={m.icon} className="text-[14px] text-secondary" /> {m.label}
+                </dt>
+                <dd
+                  className="mt-0.5 line-clamp-1 text-[15px] leading-tight font-bold text-on-surface"
+                  title={String(m.value)}
+                >
+                  {m.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
         <span
           aria-hidden="true"
           className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-primary text-label-md font-semibold text-surface-container-lowest transition-colors group-hover:bg-secondary"
@@ -170,13 +179,42 @@ export function CenterCard({ center: c }: { center: Center }) {
 
 const COLS =
   'lg:grid-cols-[6.5rem_minmax(0,1fr)_13rem_5rem_5rem_8rem_1.5rem] xl:grid-cols-[6.5rem_minmax(0,1fr)_14rem_5rem_5rem_9rem_7rem_1.5rem]';
+const COLS_VAR = 'lg:grid-cols-(--cols-lg) xl:grid-cols-(--cols-xl)';
+
+/**
+ * Plantilla de columnas compartida por CenterRow y CenterRowHeader, según los datos visibles. Con todo
+ * visible es la clase fija de siempre; si no, se arma con variables CSS (Tailwind no genera clases dinámicas).
+ */
+function listColumns(show: (key: string) => boolean) {
+  if (['director', 'lines', 'founded', 'city', 'status'].every(show)) return { className: COLS };
+  const sizes = (xl: boolean) =>
+    [
+      '6.5rem',
+      'minmax(0,1fr)',
+      show('director') && (xl ? '14rem' : '13rem'),
+      show('lines') && '5rem',
+      show('founded') && '5rem',
+      show('city') && (xl ? '9rem' : '8rem'),
+      xl && show('status') && '7rem',
+      '1.5rem',
+    ]
+      .filter(Boolean)
+      .join(' ');
+  return {
+    className: COLS_VAR,
+    style: { '--cols-lg': sizes(false), '--cols-xl': sizes(true) } as CSSProperties,
+  };
+}
 
 /** Fila de la vista en lista: misma anatomía que GroupRow; toda la fila enlaza a la ficha. */
 export function CenterRow({ center: c }: { center: Center }) {
   const { t } = useTranslation('centers');
+  const show = useShown('centers.list');
+  const cols = listColumns(show);
   return (
     <li
-      className={`group relative grid grid-cols-[6.5rem_1fr_auto] items-center gap-4 px-4 py-4 transition-colors hover:bg-surface-cream-alt/60 lg:px-5 ${COLS}`}
+      style={cols.style}
+      className={`group relative grid grid-cols-[6.5rem_1fr_auto] items-center gap-4 px-4 py-4 transition-colors hover:bg-surface-cream-alt/60 lg:px-5 ${cols.className}`}
     >
       {c.logoUrl ? (
         <img
@@ -208,25 +246,35 @@ export function CenterRow({ center: c }: { center: Center }) {
           {c.code}
           {/* En móvil y tableta, los datos de las columnas van en esta línea. */}
           <span className="lg:hidden">
-            {c.director ? ` · ${displayName(c.director.name)}` : ''}
-            {` · ${t('card.linesCount', { count: c.linesCount })}`}
+            {show('director') && c.director ? ` · ${displayName(c.director.name)}` : ''}
+            {show('lines') && ` · ${t('card.linesCount', { count: c.linesCount })}`}
           </span>
         </p>
       </div>
 
-      <p className="hidden truncate text-body-sm text-on-surface-variant lg:block">
-        {c.director ? displayName(c.director.name) : '—'}
-      </p>
-      <p className="hidden text-body-sm text-on-surface lg:block">
-        <span className="font-semibold">{c.linesCount}</span>
-      </p>
-      <p className="hidden text-body-sm text-on-surface lg:block">{c.foundedYear ?? '—'}</p>
-      <p className="hidden truncate text-body-sm text-on-surface-variant lg:block">
-        {c.city ? displayName(c.city) : '—'}
-      </p>
-      <p className="hidden xl:block">
-        <CenterStatus />
-      </p>
+      {show('director') && (
+        <p className="hidden truncate text-body-sm text-on-surface-variant lg:block">
+          {c.director ? displayName(c.director.name) : '—'}
+        </p>
+      )}
+      {show('lines') && (
+        <p className="hidden text-body-sm text-on-surface lg:block">
+          <span className="font-semibold">{c.linesCount}</span>
+        </p>
+      )}
+      {show('founded') && (
+        <p className="hidden text-body-sm text-on-surface lg:block">{c.foundedYear ?? '—'}</p>
+      )}
+      {show('city') && (
+        <p className="hidden truncate text-body-sm text-on-surface-variant lg:block">
+          {c.city ? displayName(c.city) : '—'}
+        </p>
+      )}
+      {show('status') && (
+        <p className="hidden xl:block">
+          <CenterStatus />
+        </p>
+      )}
       <Icon name="chevron_right" className="text-[20px] text-neutral-muted group-hover:text-primary" />
     </li>
   );
@@ -235,18 +283,21 @@ export function CenterRow({ center: c }: { center: Center }) {
 /** Encabezado de columnas (solo escritorio), alineado con la grilla de CenterRow. */
 export function CenterRowHeader() {
   const { t } = useTranslation('centers');
+  const show = useShown('centers.list');
+  const cols = listColumns(show);
   return (
     <div
       aria-hidden="true"
-      className={`hidden grid-cols-[6.5rem_minmax(0,1fr)_13rem_5rem_5rem_8rem_1.5rem] gap-4 border-b border-border-subtle px-5 py-3 text-[10px] font-semibold tracking-wider text-neutral-muted uppercase lg:grid ${COLS}`}
+      style={cols.style}
+      className={`hidden ${cols.style ? '' : 'grid-cols-[6.5rem_minmax(0,1fr)_13rem_5rem_5rem_8rem_1.5rem] '}gap-4 border-b border-border-subtle px-5 py-3 text-[10px] font-semibold tracking-wider text-neutral-muted uppercase lg:grid ${cols.className}`}
     >
       <span>{t('card.colCode')}</span>
       <span>{t('card.colCenter')}</span>
-      <span>{t('card.director')}</span>
-      <span>{t('card.lines')}</span>
-      <span>{t('card.founded')}</span>
-      <span>{t('card.city')}</span>
-      <span className="hidden xl:block">{t('card.colStatus')}</span>
+      {show('director') && <span>{t('card.director')}</span>}
+      {show('lines') && <span>{t('card.lines')}</span>}
+      {show('founded') && <span>{t('card.founded')}</span>}
+      {show('city') && <span>{t('card.city')}</span>}
+      {show('status') && <span className="hidden xl:block">{t('card.colStatus')}</span>}
       <span />
     </div>
   );

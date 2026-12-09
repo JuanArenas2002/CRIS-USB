@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { authorSlug, parseAuthorId } from '@/domain/authors/author';
 import type { CenterDetail } from '@/domain/centers/center';
+import { Configurable } from '@/presentation/components/ui/Configurable';
 import { ErrorState } from '@/presentation/components/feedback/Feedback';
 import { Icon } from '@/presentation/components/ui/Icon';
 import { useCenterQueries } from '@/presentation/hooks/use-centers';
@@ -65,12 +66,22 @@ function CenterProfile({ center: c }: { center: CenterDetail }) {
 
       <div className="container-page mt-gutter flex flex-col gap-5">
         <CenterHeader center={c} />
-        <CenterInstitutional center={c} />
-        <CenterLinesAndOds center={c} />
+        <Configurable id="center.institutional">
+          <CenterInstitutional center={c} />
+        </Configurable>
+        <Configurable id="center.linesOds">
+          <CenterLinesAndOds center={c} />
+        </Configurable>
         {/* Resoluciones: sin resoluciones, la sección no se muestra. */}
-        <CenterResolutions center={c} />
-        <CenterGroups centerId={c.id} />
-        <CenterProjects centerName={c.name} />
+        <Configurable id="center.resolutions">
+          <CenterResolutions center={c} />
+        </Configurable>
+        <Configurable id="center.groups">
+          <CenterGroups centerId={c.id} />
+        </Configurable>
+        <Configurable id="center.projects">
+          <CenterProjects centerName={c.name} />
+        </Configurable>
 
         <Link
           to="/centros"

@@ -16,12 +16,20 @@ import { ClearFilters, FilterSelect } from '@/presentation/components/ui/FilterS
 import { useCenters } from '@/presentation/hooks/use-centers';
 import { useDocumentMetadata } from '@/presentation/hooks/use-document-metadata';
 import { useLabels } from '@/presentation/hooks/use-labels';
+import { useShown } from '@/presentation/hooks/use-ui-config';
 import { ORGANIZATION, absoluteUrl, safeJson } from '@/shared/seo';
 import { Trajectory } from '@/presentation/components/ui/Trajectory';
 
 // Mismo estándar visual que GroupsPage: héroe oscuro, buscador flotante, lista/tarjetas y contacto.
 const fieldClass =
   'h-11 rounded-xl bg-canvas-cream text-on-surface transition-all focus:bg-surface-container-lowest focus:ring-2 focus:ring-secondary focus:outline-none';
+
+const STAT_COLS: Record<number, string> = {
+  1: 'sm:grid-cols-1',
+  2: 'sm:grid-cols-2',
+  3: 'sm:grid-cols-3',
+  4: 'sm:grid-cols-4',
+};
 
 /** campus presentes en el catálogo (por código DANE). */
 const campusesOf = (centers: Center[]) => [
@@ -34,6 +42,7 @@ export function CentersPage() {
   const { data, isError, error, refetch } = useCenters();
   const { t } = useTranslation(['centers', 'common', 'groups']);
   const labels = useLabels();
+  const show = useShown('centers.hero');
   const [params, setParams] = useSearchParams();
   const filters: CenterFilters = {
     search: params.get('q') ?? '',
@@ -126,6 +135,33 @@ export function CentersPage() {
     },
   };
 
+  const stats = [
+    {
+      key: 'active',
+      label: t('statActive'),
+      value: data && centers.length,
+      accent: 'text-surface-container-lowest',
+    },
+    {
+      key: 'campuses',
+      label: t('statCampuses'),
+      value: data && campuses.length,
+      accent: 'text-primary-fixed-dim',
+    },
+    {
+      key: 'lines',
+      label: t('statLines'),
+      value: data && centers.reduce((n, c) => n + c.linesCount, 0),
+      accent: 'text-secondary-fixed',
+    },
+    {
+      key: 'ods',
+      label: t('statOds'),
+      value: data && odsInUse.length,
+      accent: 'text-tertiary-fixed',
+    },
+  ].filter((s) => show(s.key));
+
   return (
     <>
       {jsonLd ? (
@@ -153,41 +189,20 @@ export function CentersPage() {
             </h1>
             <p className="text-body-lg text-primary-fixed-dim">{t('lead')}</p>
           </div>
-          <dl className="grid grid-cols-2 gap-4 border-t border-primary-container pt-2 sm:grid-cols-4">
-            {[
-              {
-                key: 'active',
-                label: t('statActive'),
-                value: data && centers.length,
-                accent: 'text-surface-container-lowest',
-              },
-              {
-                key: 'campuses',
-                label: t('statCampuses'),
-                value: data && campuses.length,
-                accent: 'text-primary-fixed-dim',
-              },
-              {
-                key: 'lines',
-                label: t('statLines'),
-                value: data && centers.reduce((n, c) => n + c.linesCount, 0),
-                accent: 'text-secondary-fixed',
-              },
-              {
-                key: 'ods',
-                label: t('statOds'),
-                value: data && odsInUse.length,
-                accent: 'text-tertiary-fixed',
-              },
-            ].map((s) => (
-              <div key={s.key} className="flex flex-col-reverse">
-                <dt className="text-label-sm text-primary-fixed-dim">{s.label}</dt>
-                <dd className={`text-stat-metric font-bold ${s.accent}`}>
-                  {s.value === undefined ? '—' : labels.number(s.value)}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          {stats.length > 0 && (
+            <dl
+              className={`grid grid-cols-2 gap-4 border-t border-primary-container pt-2 ${STAT_COLS[stats.length]}`}
+            >
+              {stats.map((s) => (
+                <div key={s.key} className="flex flex-col-reverse">
+                  <dt className="text-label-sm text-primary-fixed-dim">{s.label}</dt>
+                  <dd className={`text-stat-metric font-bold ${s.accent}`}>
+                    {s.value === undefined ? '—' : labels.number(s.value)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
         </div>
       </section>
 

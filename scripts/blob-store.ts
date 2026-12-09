@@ -11,6 +11,7 @@
 //   `x-vercel-oidc-token`, ver vercel-api.ts) y en el build (VERCEL_OIDC_TOKEN).
 import { del, get, list, put } from '@vercel/blob';
 import { assertPhoto, type PhotoStore } from './photo-store.ts';
+import type { DocStore } from './stores.ts';
 import { parseMap, withEntry, type MapStore, type Normalize } from './ods-store.ts';
 
 export type BlobAccess = 'public' | 'private';
@@ -126,6 +127,33 @@ export function createBlobMapStore<T>(
       const next = parseMap(all, normalize);
       await write(next);
       return next;
+    },
+  };
+}
+
+/**
+ * Un documento JSON completo en `pathname`. Sin caché: la configuración usa control de versión optimista y debe
+ * partir siempre de lo último guardado. Un fallo de lectura lanza (no se confunde con «vacío» para no pisarlo).
+ */
+export function createBlobDocStore(cfg: BlobConfig, pathname: string): DocStore {
+  return {
+    async read() {
+      const buf = await readBuffer(pathname, cfg);
+      if (!buf) return null;
+      try {
+        return JSON.parse(buf.toString('utf8')) as unknown;
+      } catch {
+        return null;
+      }
+    },
+    async write(doc) {
+      await put(pathname, JSON.stringify(doc, null, 2), {
+        access: cfg.access,
+        ...auth(cfg),
+        contentType: 'application/json',
+        addRandomSuffix: false,
+        allowOverwrite: true,
+      });
     },
   };
 }

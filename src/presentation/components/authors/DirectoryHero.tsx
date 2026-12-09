@@ -1,7 +1,11 @@
 import { Trans, useTranslation } from 'react-i18next';
 import { useLabels } from '@/presentation/hooks/use-labels';
+import { useShown } from '@/presentation/hooks/use-ui-config';
 import type { AuthorStats } from '@/domain/authors/author';
 import { Trajectory } from '@/presentation/components/ui/Trajectory';
+
+/** Columnas desde sm según los datos visibles (clases estáticas para Tailwind). */
+const SM_COLS = ['sm:grid-cols-1', 'sm:grid-cols-2', 'sm:grid-cols-3', 'sm:grid-cols-4'];
 
 interface Props {
   stats?: AuthorStats;
@@ -22,6 +26,8 @@ function Stat({ value, label, accent }: { value?: number | string; label: string
 export function DirectoryHero({ stats }: Props) {
   const { t } = useTranslation(['authors', 'common']);
   const by = stats?.byCategory;
+  const show = useShown('authors.hero');
+  const visible = ['total', 'seniorEmeritus', 'associate', 'junior'].filter(show).length;
   return (
     <section
       aria-labelledby="hero-title"
@@ -49,16 +55,28 @@ export function DirectoryHero({ stats }: Props) {
           </h1>
           <p className="text-body-lg text-primary-fixed-dim">{t('hero.lead')}</p>
         </div>
-        <dl className="grid grid-cols-2 gap-4 border-t border-primary-container pt-2 sm:grid-cols-4">
-          <Stat value={stats?.total} label={t('hero.active')} accent="text-surface-container-lowest" />
-          <Stat
-            value={by && by.senior + by.emerito}
-            label={t('hero.seniorEmeritus')}
-            accent="text-secondary-fixed"
-          />
-          <Stat value={by?.asociado} label={t('hero.associate')} accent="text-surface-container-lowest" />
-          <Stat value={by?.junior} label={t('hero.junior')} accent="text-tertiary-fixed" />
-        </dl>
+        {visible > 0 && (
+          <dl
+            className={`grid grid-cols-2 gap-4 border-t border-primary-container pt-2 ${SM_COLS[visible - 1]}`}
+          >
+            {show('total') && (
+              <Stat value={stats?.total} label={t('hero.active')} accent="text-surface-container-lowest" />
+            )}
+            {show('seniorEmeritus') && (
+              <Stat
+                value={by && by.senior + by.emerito}
+                label={t('hero.seniorEmeritus')}
+                accent="text-secondary-fixed"
+              />
+            )}
+            {show('associate') && (
+              <Stat value={by?.asociado} label={t('hero.associate')} accent="text-surface-container-lowest" />
+            )}
+            {show('junior') && (
+              <Stat value={by?.junior} label={t('hero.junior')} accent="text-tertiary-fixed" />
+            )}
+          </dl>
+        )}
       </div>
     </section>
   );

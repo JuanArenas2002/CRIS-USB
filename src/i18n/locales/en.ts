@@ -545,7 +545,7 @@ const en: typeof es = {
       aria: "Group's Minciencias category: {{first}} in {{firstYear}}, {{last}} in {{lastYear}}.",
       point: '{{convocation}}: category {{category}}',
       scale:
-        'Official scale: <b>A1</b> (highest) &gt; <b>A</b> &gt; <b>B</b> &gt; <b>C</b> &gt; <b>D</b> &gt; <b>Recognized</b>',
+        'Official scale: <b>A1</b> (highest) > <b>A</b> > <b>B</b> > <b>C</b> > <b>D</b> > <b>Recognized</b>',
       source: "Results according to Minciencias' group measurement model.",
     },
     ods: {
@@ -708,7 +708,7 @@ const en: typeof es = {
     allAreas: 'All areas',
     openAccessOnly: 'Open access only',
     sort: 'Sort',
-    sortRank: 'Highest score',
+    sortRank: 'Highest impact',
     sortRecent: 'Most recent',
     sortCited: 'Most cited',
     listTitle: 'Our high-impact publications.',
@@ -740,6 +740,7 @@ const en: typeof es = {
       openAccess: 'Open Access',
       international: 'International co-authorship',
       correspondence: 'Institutional correspondence',
+      rank: '#',
       link: 'Link',
       view: 'View',
       yes: 'Yes',
@@ -750,6 +751,7 @@ const en: typeof es = {
       none: 'No filters: the whole ranking is shown.',
       search: 'Search “{{value}}”',
       order: 'Order: {{value}}',
+      orderLabel: 'Order',
     },
     criteria: {
       button: 'Ranking criteria',
@@ -1026,6 +1028,8 @@ const en: typeof es = {
     partners_one: 'with {{list}}',
     partners_other: 'with {{list}} and others',
     close: 'Close country publications',
+    publicationsCaption: 'Publications with the country',
+    orderedByImpact: 'Ordered by impact (most cited first)',
     loadingPublications: 'Loading country publications',
     more_one: 'Show {{count}} more publication',
     more_other: 'Show {{count}} more publications',

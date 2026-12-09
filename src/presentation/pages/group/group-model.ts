@@ -95,10 +95,11 @@ export function sortMembers(
   leader: GroupDetail['leader'],
   locale: string | undefined,
 ): GroupMember[] {
+  // Líder; después quienes tienen perfil Unisimón publicado (están en el Top); dentro de cada bloque, por categoría.
+  const category = (m: GroupMember) =>
+    AUTHOR_CATEGORIES.findIndex((c) => c.id === m.category) + 1 || AUTHOR_CATEGORIES.length + 1;
   const rank = (m: GroupMember) =>
-    isGroupLeader(m, leader)
-      ? -1
-      : AUTHOR_CATEGORIES.findIndex((c) => c.id === m.category) + 1 || AUTHOR_CATEGORIES.length + 1;
+    isGroupLeader(m, leader) ? -1 : (m.profilePublished ? 0 : AUTHOR_CATEGORIES.length + 2) + category(m);
   return [...members].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, locale));
 }
 

@@ -40,6 +40,9 @@ const AdminNewsPage = lazy(() =>
 
 // Vistas que no se prerenderizan (admin ocultas, privacidad, noticias): carga diferida, fuera del bundle de todas las
 // páginas públicas. El prerender usa renderToString (no espera Suspense): NO diferir páginas prerenderizadas.
+const AdminPortalPage = lazy(() =>
+  import('@/presentation/pages/AdminPortalPage').then((m) => ({ default: m.AdminPortalPage })),
+);
 const AdminCentersPage = lazy(() =>
   import('@/presentation/pages/AdminCentersPage').then((m) => ({ default: m.AdminCentersPage })),
 );
@@ -182,6 +185,8 @@ export function AppRoutes() {
           ))}
           <Route path="*" element={<NotFoundPage />} />
         </Route>
+        {/* Administración del proyecto: armazón propio, mismo login (IAM de noticias). Sin prerender. */}
+        <Route path="admin/portal/*" element={deferred(<AdminPortalPage />)} />
         {/* Panel de noticias: aplicación con su propio armazón (barra superior + navegación lateral). */}
         <Route
           path="admin/noticias/*"

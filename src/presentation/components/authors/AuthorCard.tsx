@@ -12,6 +12,7 @@ import {
 import { Icon } from '@/presentation/components/ui/Icon';
 import { IdLogo } from '@/presentation/components/ui/IdLogo';
 import { useLabels } from '@/presentation/hooks/use-labels';
+import { useShown } from '@/presentation/hooks/use-ui-config';
 
 /** Top 3 de cada centro en el ranking Unisimón: mismo estilo sobrio; el puesto lo dice el número. */
 const MEDAL = [
@@ -45,20 +46,39 @@ export function AuthorCard({ author }: { author: Author }) {
   const labels = useLabels();
   const r = author.ranking;
   const degree = shortDegree(author.degree && labels.domain(author.degree));
-  const stats = author.metrics
-    ? [
-        {
-          icon: 'article',
-          label: t('card.publications'),
-          value: labels.number(author.metrics.scopusPublications),
-        },
-        { icon: 'show_chart', label: t('card.hIndexShort'), value: author.metrics.hIndex ?? '—' },
-        { icon: 'menu_book', label: t('card.products'), value: labels.number(author.metrics.products) },
-      ]
-    : [
-        { icon: 'workspace_premium', label: t('mincienciasCategory'), value: cat?.code ?? '—' },
-        { icon: 'school', label: t('card.degree'), value: degree ?? '—' },
-      ];
+  const show = useShown('authors.card');
+  const stats = (
+    author.metrics
+      ? [
+          {
+            key: 'publications',
+            icon: 'article',
+            label: t('card.publications'),
+            value: labels.number(author.metrics.scopusPublications),
+          },
+          {
+            key: 'hIndex',
+            icon: 'show_chart',
+            label: t('card.hIndexShort'),
+            value: author.metrics.hIndex ?? '—',
+          },
+          {
+            key: 'products',
+            icon: 'menu_book',
+            label: t('card.products'),
+            value: labels.number(author.metrics.products),
+          },
+        ]
+      : [
+          {
+            key: 'category',
+            icon: 'workspace_premium',
+            label: t('mincienciasCategory'),
+            value: cat?.code ?? '—',
+          },
+          { key: 'degree', icon: 'school', label: t('card.degree'), value: degree ?? '—' },
+        ]
+  ).filter((s) => show(s.key));
 
   return (
     <article
@@ -110,7 +130,7 @@ export function AuthorCard({ author }: { author: Author }) {
       </div>
 
       {/* Nivel 2: indicador principal (ranking Unisimón) */}
-      {r ? (
+      {r && show('usbMeter') ? (
         <div className="mt-5 rounded-2xl bg-metric-bg p-4">
           <div className="flex items-end justify-between gap-3">
             <div>
@@ -142,80 +162,86 @@ export function AuthorCard({ author }: { author: Author }) {
       ) : null}
 
       {/* Nivel 3: cifras clave */}
-      <dl
-        className={`mt-4 grid divide-x divide-surface-container rounded-2xl border border-surface-container ${
-          stats.length === 3 ? 'grid-cols-3' : 'grid-cols-2'
-        }`}
-      >
-        {stats.map((s) => (
-          // Cifra primero (lo que se escanea) y rótulo debajo, sin cortar: con guiones si no cabe.
-          <div key={s.label} className="flex min-w-0 flex-col-reverse gap-0.5 px-3 py-3">
-            <dt className="flex items-center gap-1 text-[11px] leading-tight font-medium hyphens-auto text-neutral-muted">
-              <Icon name={s.icon} className="text-[13px] text-secondary" />
-              <span className="min-w-0">{s.label}</span>
-            </dt>
-            <dd className="truncate text-[20px] leading-tight font-bold text-on-surface tabular-nums">
-              {s.value}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      {stats.length > 0 && (
+        <dl
+          className={`mt-4 grid divide-x divide-surface-container rounded-2xl border border-surface-container ${
+            stats.length === 3 ? 'grid-cols-3' : stats.length === 1 ? 'grid-cols-1' : 'grid-cols-2'
+          }`}
+        >
+          {stats.map((s) => (
+            // Cifra primero (lo que se escanea) y rótulo debajo, sin cortar: con guiones si no cabe.
+            <div key={s.label} className="flex min-w-0 flex-col-reverse gap-0.5 px-3 py-3">
+              <dt className="flex items-center gap-1 text-[11px] leading-tight font-medium hyphens-auto text-neutral-muted">
+                <Icon name={s.icon} className="text-[13px] text-secondary" />
+                <span className="min-w-0">{s.label}</span>
+              </dt>
+              <dd className="truncate text-[20px] leading-tight font-bold text-on-surface tabular-nums">
+                {s.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
 
       {/* Pie: centros e identificadores (logos; el nombre va en texto accesible y tooltip) */}
       {/* Espaciador: el pie queda alineado entre tarjetas de la misma fila. */}
       <div className="min-h-4 flex-1" />
-      <div className="flex items-center justify-between gap-3 border-t border-surface-container pt-4">
-        {author.centers?.length ? (
-          <ul className="flex min-w-0 flex-wrap gap-1.5" aria-label={t('card.centers')}>
-            {author.centers.map((c) => (
-              <li
-                key={c.id}
-                title={c.name}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-subtle bg-white px-2 text-label-sm font-semibold text-on-surface-variant"
-              >
-                {c.logoUrl ? (
-                  <img
-                    src={withBaseUrl(c.logoUrl)}
-                    alt=""
-                    loading="lazy"
-                    className="h-6 w-auto max-w-16 object-contain"
-                  />
-                ) : (
-                  <Icon name="domain" className="text-[16px] text-secondary" />
-                )}
-                {c.logoUrl ? <span className="sr-only">{c.acronym ?? c.code}</span> : (c.acronym ?? c.code)}
-                <span className="sr-only">{c.name}</span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <span />
-        )}
-        {ids.length ? (
-          <ul className="flex shrink-0 gap-1.5" aria-label={t('card.idsAvailable')}>
-            {ids.map((p) => (
-              <li key={p.label}>
-                {/* Por encima del enlace que cubre la tarjeta (z-10): abre el perfil externo. */}
-                <a
-                  href={p.url}
-                  target="_blank"
-                  rel="noopener"
-                  title={`${p.label}: ${labels.domain(p.value)}`}
-                  className="relative z-10 flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-white transition-colors hover:border-secondary hover:bg-badge-sage-bg focus-visible:outline-2 focus-visible:outline-secondary"
+      {(show('centers') || show('identifiers')) && (
+        <div className="flex items-center justify-between gap-3 border-t border-surface-container pt-4">
+          {!show('centers') ? (
+            <span />
+          ) : author.centers?.length ? (
+            <ul className="flex min-w-0 flex-wrap gap-1.5" aria-label={t('card.centers')}>
+              {author.centers.map((c) => (
+                <li
+                  key={c.id}
+                  title={c.name}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border-subtle bg-white px-2 text-label-sm font-semibold text-on-surface-variant"
                 >
-                  <IdLogo label={p.label} size={20} />
-                  <span className="sr-only">
-                    {p.label}
-                    {t('card.externalProfile', { name })}
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <span className="text-label-sm text-neutral-muted">{t('card.noIds')}</span>
-        )}
-      </div>
+                  {c.logoUrl ? (
+                    <img
+                      src={withBaseUrl(c.logoUrl)}
+                      alt=""
+                      loading="lazy"
+                      className="h-6 w-auto max-w-16 object-contain"
+                    />
+                  ) : (
+                    <Icon name="domain" className="text-[16px] text-secondary" />
+                  )}
+                  {c.logoUrl ? <span className="sr-only">{c.acronym ?? c.code}</span> : (c.acronym ?? c.code)}
+                  <span className="sr-only">{c.name}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <span />
+          )}
+          {!show('identifiers') ? null : ids.length ? (
+            <ul className="flex shrink-0 gap-1.5" aria-label={t('card.idsAvailable')}>
+              {ids.map((p) => (
+                <li key={p.label}>
+                  {/* Por encima del enlace que cubre la tarjeta (z-10): abre el perfil externo. */}
+                  <a
+                    href={p.url}
+                    target="_blank"
+                    rel="noopener"
+                    title={`${p.label}: ${labels.domain(p.value)}`}
+                    className="relative z-10 flex h-9 w-9 items-center justify-center rounded-lg border border-border-subtle bg-white transition-colors hover:border-secondary hover:bg-badge-sage-bg focus-visible:outline-2 focus-visible:outline-secondary"
+                  >
+                    <IdLogo label={p.label} size={20} />
+                    <span className="sr-only">
+                      {p.label}
+                      {t('card.externalProfile', { name })}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <span className="text-label-sm text-neutral-muted">{t('card.noIds')}</span>
+          )}
+        </div>
+      )}
       {/* ponytail: solo visual; el clic lo recibe el enlace del nombre que cubre la tarjeta. */}
       <span
         aria-hidden="true"

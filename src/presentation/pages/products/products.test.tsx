@@ -71,6 +71,8 @@ test('productos: tabla con las columnas pedidas, filtros activos en texto y moda
     .getAllByRole('columnheader')
     .map((h) => h.textContent);
   expect(headers).toEqual([
+    '#',
+    'Puntaje',
     'Título',
     'Año',
     'Tipo documental',

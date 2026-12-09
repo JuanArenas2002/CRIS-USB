@@ -2,10 +2,12 @@ import { useTranslation } from 'react-i18next';
 import type { PublicationPage, PublicationStats } from '@/domain/publications/publication';
 import { EmptyState, ErrorState, feedbackButtonClass } from '@/presentation/components/feedback/Feedback';
 import { Icon } from '@/presentation/components/ui/Icon';
+import { Configurable } from '@/presentation/components/ui/Configurable';
 import { Pagination } from '@/presentation/components/ui/Pagination';
 import type { usePublicationSearch, usePublications } from '@/presentation/hooks/use-publications';
+import { useComponentConfig } from '@/presentation/hooks/use-ui-config';
 import { ActiveFilters } from './ActiveFilters';
-import { PublicationsTable } from './PublicationsTable';
+import { PublicationsTable, type Col } from './PublicationsTable';
 import { RankingCriteria } from './RankingCriteria';
 
 interface Props {
@@ -47,8 +49,12 @@ export function ProductsList({ list, filters, stats, onReset }: Props) {
         </div>
 
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <ActiveFilters filters={filters} />
-          <RankingCriteria />
+          <Configurable id="products.activeFilters">
+            <ActiveFilters filters={filters} />
+          </Configurable>
+          <Configurable id="products.criteria">
+            <RankingCriteria />
+          </Configurable>
         </div>
 
         {/* Al cambiar filtro o página: barra de progreso y la lista anterior atenuada. */}
@@ -95,6 +101,7 @@ function ListBody({ list, noData, onReset }: { list: Props['list']; noData: bool
 }
 
 function Results({ page, placeholder }: { page: PublicationPage; placeholder: boolean }) {
+  const { items: columns } = useComponentConfig('products.table');
   return (
     <>
       <div
@@ -103,7 +110,7 @@ function Results({ page, placeholder }: { page: PublicationPage; placeholder: bo
           placeholder ? 'pointer-events-none opacity-50' : ''
         }`}
       >
-        <PublicationsTable items={page.items} />
+        <PublicationsTable items={page.items} columns={columns as Col[]} />
       </div>
       <Pagination page={page.page} pages={page.pages} />
     </>

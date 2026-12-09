@@ -2,14 +2,11 @@ import { useTranslation } from 'react-i18next';
 import { Icon } from '@/presentation/components/ui/Icon';
 import { BrandIcon, MODULE_MARKER } from '@/presentation/components/ui/BrandIcon';
 import { useLabels } from '@/presentation/hooks/use-labels';
+import { useComponentConfig } from '@/presentation/hooks/use-ui-config';
 import type { Indicator, ResearchIndicatorMap } from '@/presentation/hooks/use-research-indicators';
 
-const METRICS = [
-  { key: 'projects' },
-  { key: 'groups' },
-  { key: 'products' },
-  { key: 'relations' },
-] as const;
+/** Métricas que muestra la portada (el catálogo valida que items solo traiga estas). */
+type MetricKey = 'projects' | 'groups' | 'products' | 'relations';
 
 function MetricValue({ indicator, label }: { indicator: Indicator; label: string }) {
   const { t } = useTranslation('home');
@@ -47,6 +44,8 @@ function MetricValue({ indicator, label }: { indicator: Indicator; label: string
 
 export function ResearchIndicators({ indicators }: { indicators: ResearchIndicatorMap }) {
   const { t } = useTranslation('home');
+  // Métricas y orden publicados (sin config: las cuatro originales).
+  const { items } = useComponentConfig('home.indicators');
   return (
     <section
       aria-labelledby="indicators-title"
@@ -56,7 +55,7 @@ export function ResearchIndicators({ indicators }: { indicators: ResearchIndicat
         {t('indicators.title')}
       </h2>
       <dl className="container-page grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8 lg:grid-cols-4">
-        {METRICS.map(({ key }) => {
+        {(items as MetricKey[]).map((key) => {
           const indicator = indicators[key];
           const label = t(`indicators.${key}`);
           return (

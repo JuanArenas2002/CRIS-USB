@@ -14,7 +14,7 @@ let csrf = ''; // en memoria; tras recargar la página se recupera de la cookie 
 
 export const setCsrf = (token: string) => void (csrf = token);
 
-function csrfToken(): string {
+export function csrfToken(): string {
   if (csrf) return csrf;
   for (const part of document.cookie.split('; ')) {
     const [name, ...value] = part.split('=');

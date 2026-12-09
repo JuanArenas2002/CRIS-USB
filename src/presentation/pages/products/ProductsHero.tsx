@@ -2,11 +2,16 @@ import { Trans, useTranslation } from 'react-i18next';
 import type { PublicationStats } from '@/domain/publications/publication';
 import { Trajectory } from '@/presentation/components/ui/Trajectory';
 import { useLabels } from '@/presentation/hooks/use-labels';
+import { useComponentConfig } from '@/presentation/hooks/use-ui-config';
 import { statCards } from './products-model';
 
 export function ProductsHero({ stats }: { stats: PublicationStats | undefined }) {
   const { t } = useTranslation(['publications', 'common']);
   const { number } = useLabels();
+  // Solo las tarjetas elegidas, en el orden configurado (sin config: las originales).
+  const { items } = useComponentConfig('products.hero');
+  const all = statCards(t, stats);
+  const heroCards = items.flatMap((k) => all.filter((x) => x.key === k));
   return (
     <section
       aria-labelledby="products-title"
@@ -30,7 +35,7 @@ export function ProductsHero({ stats }: { stats: PublicationStats | undefined })
           <p className="text-body-lg text-primary-fixed-dim">{t('lead')}</p>
         </div>
         <dl className="grid grid-cols-2 gap-4 border-t border-primary-container pt-2 sm:grid-cols-4">
-          {statCards(t, stats).map((x) => (
+          {heroCards.map((x) => (
             <div key={x.key} className="flex flex-col-reverse">
               <dt className="text-label-sm text-primary-fixed-dim">{x.label}</dt>
               <dd className={`text-stat-metric font-bold ${x.accent}`}>

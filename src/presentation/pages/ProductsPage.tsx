@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { ContactCta } from '@/presentation/components/layout/ContactCta';
+import { Configurable } from '@/presentation/components/ui/Configurable';
 import { useDocumentMetadata } from '@/presentation/hooks/use-document-metadata';
 import {
   usePublicationSearch,
@@ -38,7 +39,11 @@ export function ProductsPage() {
       ) : null}
       <ProductsHero stats={s} />
       <ProductsFilters search={search} stats={s} />
-      {s?.total ? <ProductsChart filters={search.filters} /> : null}
+      {s?.total ? (
+        <Configurable id="products.chart">
+          <ProductsChart filters={search.filters} />
+        </Configurable>
+      ) : null}
       <ProductsList list={list} filters={search.filters} stats={s} onReset={search.reset} />
       <ContactCta />
     </>

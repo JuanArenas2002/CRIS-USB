@@ -6,49 +6,81 @@ import { Icon } from '@/presentation/components/ui/Icon';
 import { IdLogo } from '@/presentation/components/ui/IdLogo';
 import { Field, InfoColumn, SectionHead } from '@/presentation/components/ui/InfoBlocks';
 import { useLabels } from '@/presentation/hooks/use-labels';
+import { useShown } from '@/presentation/hooks/use-ui-config';
 import { yearsSince } from '@/shared/years';
 import { createdAtLabel } from './center-model';
 import { card } from './styles';
 
+const IDENTIFICATION_KEYS = ['code', 'acronym', 'createdAt', 'status', 'website'];
+const LOCATION_KEYS = ['campus', 'department', 'dane'];
+const DIRECTOR_KEYS = ['director', 'profiles'];
+
+const COLUMNS: Record<number, string> = {
+  1: 'grid-cols-1',
+  2: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-2',
+  3: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3',
+};
+
 /** Información institucional: identificación, ubicación y director. */
 export function CenterInstitutional({ center: c }: { center: CenterDetail }) {
   const { t } = useTranslation(['centers', 'common']);
+  const show = useShown('center.institutional');
+  const showIdentification = IDENTIFICATION_KEYS.some(show);
+  const showLocation = LOCATION_KEYS.some(show);
+  const showDirector = DIRECTOR_KEYS.some(show);
+  const columns = [showIdentification, showLocation, showDirector].filter(Boolean).length;
+  if (!columns) return null;
   return (
     <section className={`${card} p-5 md:p-6`}>
       <SectionHead icon="corporate_fare">{t('detail.institutional')}</SectionHead>
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-        <Identification center={c} />
-        <InfoColumn icon="location_on" title={t('detail.location')}>
-          <Field label={t('detail.campus')}>{c.city ? displayName(c.city) : '—'}</Field>
-          <Field label={t('detail.department')}>{c.department ? displayName(c.department) : '—'}</Field>
-          <Field label={t('detail.dane')}>
-            <span className="font-mono">{c.daneCode ?? '—'}</span>
-          </Field>
-        </InfoColumn>
-        <Director director={c.director} />
+      <div className={`grid ${COLUMNS[columns]} gap-5 lg:gap-6`}>
+        {showIdentification && <Identification center={c} show={show} />}
+        {showLocation && (
+          <InfoColumn icon="location_on" title={t('detail.location')}>
+            {show('campus') && <Field label={t('detail.campus')}>{c.city ? displayName(c.city) : '—'}</Field>}
+            {show('department') && (
+              <Field label={t('detail.department')}>{c.department ? displayName(c.department) : '—'}</Field>
+            )}
+            {show('dane') && (
+              <Field label={t('detail.dane')}>
+                <span className="font-mono">{c.daneCode ?? '—'}</span>
+              </Field>
+            )}
+          </InfoColumn>
+        )}
+        {showDirector && <Director director={c.director} show={show} />}
       </div>
     </section>
   );
 }
 
-function Identification({ center: c }: { center: CenterDetail }) {
+function Identification({ center: c, show }: { center: CenterDetail; show: (key: string) => boolean }) {
   const { t } = useTranslation(['centers', 'common']);
   const labels = useLabels();
+  const both = show('code') && show('acronym');
   return (
     <InfoColumn icon="badge" title={t('detail.identification')}>
-      <div className="grid grid-cols-2 gap-2">
-        <Field label={t('detail.code')}>
-          <span className="font-mono text-primary">{c.code}</span>
+      {(show('code') || show('acronym')) && (
+        <div className={`grid ${both ? 'grid-cols-2' : 'grid-cols-1'} gap-2`}>
+          {show('code') && (
+            <Field label={t('detail.code')}>
+              <span className="font-mono text-primary">{c.code}</span>
+            </Field>
+          )}
+          {show('acronym') && <Field label={t('detail.acronym')}>{c.acronym ?? '—'}</Field>}
+        </div>
+      )}
+      {show('createdAt') && (
+        <Field label={t('detail.createdAt')}>
+          {createdAtLabel(t, labels.date, c.createdAt, yearsSince(c.foundedYear))}
         </Field>
-        <Field label={t('detail.acronym')}>{c.acronym ?? '—'}</Field>
-      </div>
-      <Field label={t('detail.createdAt')}>
-        {createdAtLabel(t, labels.date, c.createdAt, yearsSince(c.foundedYear))}
-      </Field>
-      <Field label={t('detail.status')}>
-        <CenterStatus size="sm" />
-      </Field>
-      {c.website ? (
+      )}
+      {show('status') && (
+        <Field label={t('detail.status')}>
+          <CenterStatus size="sm" />
+        </Field>
+      )}
+      {show('website') && c.website ? (
         <a
           href={c.website}
           target="_blank"
@@ -64,7 +96,13 @@ function Identification({ center: c }: { center: CenterDetail }) {
   );
 }
 
-function Director({ director }: { director: CenterDetail['director'] }) {
+function Director({
+  director,
+  show,
+}: {
+  director: CenterDetail['director'];
+  show: (key: string) => boolean;
+}) {
   const { t } = useTranslation(['centers', 'common']);
   const labels = useLabels();
   const profiles = director ? externalProfiles(director) : [];
@@ -72,8 +110,8 @@ function Director({ director }: { director: CenterDetail['director'] }) {
     <InfoColumn icon="verified_user" title={t('detail.directorTitle')}>
       {director ? (
         <>
-          <Field label={t('detail.directorName')}>{displayName(director.name)}</Field>
-          {profiles.length ? (
+          {show('director') && <Field label={t('detail.directorName')}>{displayName(director.name)}</Field>}
+          {show('profiles') && profiles.length ? (
             <Field label={t('detail.profiles')}>
               <ul className="mt-1 flex flex-wrap gap-2">
                 {profiles.map((p) => (

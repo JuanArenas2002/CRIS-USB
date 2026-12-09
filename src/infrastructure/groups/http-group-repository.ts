@@ -30,12 +30,12 @@ const info = {
   centerIds: z.array(z.number().int().positive()).optional(),
 };
 
-const groupSchema: z.ZodType<Group> = z.object({
+export const groupSchema: z.ZodType<Group> = z.object({
   ...info,
   lines: z.array(z.object({ id: z.number().int(), name: z.string() })),
 });
 
-const detailSchema: z.ZodType<GroupDetail> = z.object({
+export const detailSchema: z.ZodType<GroupDetail> = z.object({
   ...info,
   lines: z.array(
     z.object({
@@ -52,7 +52,7 @@ const detailSchema: z.ZodType<GroupDetail> = z.object({
   ),
 });
 
-const memberSchema = z.object({
+export const memberSchema = z.object({
   ...authorFields,
   profilePublished: z.boolean(),
 }) as unknown as z.ZodType<GroupMember>;

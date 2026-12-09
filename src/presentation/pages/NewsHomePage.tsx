@@ -10,6 +10,7 @@ import {
   SectionTitle,
   useNewsSections,
 } from '@/presentation/components/news/news-ui';
+import { Configurable } from '@/presentation/components/ui/Configurable';
 import { Icon } from '@/presentation/components/ui/Icon';
 import { useDocumentMetadata } from '@/presentation/hooks/use-document-metadata';
 import { Trajectory } from '@/presentation/components/ui/Trajectory';
@@ -194,9 +195,11 @@ export function NewsHomePage() {
                   )}
                 </section>
               )}
-              <aside className={`${NEWS_PANEL} lg:sticky lg:top-24 lg:self-start ${more.length ? 'lg:col-span-4' : 'lg:col-span-12'}`}>
-                <LatestNews excludeId={lead.id} limit={6} />
-              </aside>
+              <Configurable id="news.latest">
+                <aside className={`${NEWS_PANEL} lg:sticky lg:top-24 lg:self-start ${more.length ? 'lg:col-span-4' : 'lg:col-span-12'}`}>
+                  <LatestNews excludeId={lead.id} />
+                </aside>
+              </Configurable>
             </div>
           </>
         )}

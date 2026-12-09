@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/presentation/components/ui/Icon';
+import { useShown } from '@/presentation/hooks/use-ui-config';
 import { trackShare, type ShareChannel } from '@/infrastructure/news/news-reading';
 
 /** `newsId`: si viene, cada clic en una opción se registra en la analítica (clics, no envíos reales). */
 export function NewsShare({ title, url, newsId }: { title: string; url: string; newsId?: number }) {
   const { t } = useTranslation('home');
+  const show = useShown('news.share');
   const [open, setOpen] = useState(false);
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'error'>('idle');
   const container = useRef<HTMLElement>(null);
@@ -55,7 +57,7 @@ export function NewsShare({ title, url, newsId }: { title: string; url: string; 
     }
   };
 
-  const options: (
+  const allOptions: (
     | { label: string; href: string; channel: ShareChannel; brand: 'whatsapp' | 'facebook'; icon?: never }
     | { label: string; href: string; channel: ShareChannel; icon: string; brand?: never }
   )[] = [
@@ -78,6 +80,9 @@ export function NewsShare({ title, url, newsId }: { title: string; url: string; 
       href: `mailto:?subject=${encodedTitle}&body=${encodedUrl}`,
     },
   ];
+  const options = allOptions.filter((option) => show(option.channel));
+  const showCopy = show('copy');
+  if (!options.length && !showCopy) return null;
 
   return (
     <aside
@@ -127,19 +132,21 @@ export function NewsShare({ title, url, newsId }: { title: string; url: string; 
                 <span className="min-w-0">{option.label}</span>
               </a>
             ))}
-            <button
-              type="button"
-              onClick={() => void copyLink()}
-              className="grid min-h-12 w-full grid-cols-[1.25rem_minmax(0,1fr)] items-center gap-3 rounded-xl border border-border-subtle px-3 text-left text-body-sm font-semibold text-on-surface transition-colors hover:border-outline-variant hover:bg-canvas-cream focus-visible:outline-2 focus-visible:outline-secondary"
-            >
-              <span className="flex h-5 w-5 items-center justify-center">
-                <Icon
-                  name={copied ? 'check' : 'content_copy'}
-                  className="text-[20px] text-primary-container"
-                />
-              </span>
-              <span className="min-w-0">{t(copied ? 'newsPage.linkCopied' : 'newsPage.copyLink')}</span>
-            </button>
+            {showCopy && (
+              <button
+                type="button"
+                onClick={() => void copyLink()}
+                className="grid min-h-12 w-full grid-cols-[1.25rem_minmax(0,1fr)] items-center gap-3 rounded-xl border border-border-subtle px-3 text-left text-body-sm font-semibold text-on-surface transition-colors hover:border-outline-variant hover:bg-canvas-cream focus-visible:outline-2 focus-visible:outline-secondary"
+              >
+                <span className="flex h-5 w-5 items-center justify-center">
+                  <Icon
+                    name={copied ? 'check' : 'content_copy'}
+                    className="text-[20px] text-primary-container"
+                  />
+                </span>
+                <span className="min-w-0">{t(copied ? 'newsPage.linkCopied' : 'newsPage.copyLink')}</span>
+              </button>
+            )}
           </div>
           {copyStatus === 'error' && (
             <p role="alert" className="mt-2 text-label-sm text-error">

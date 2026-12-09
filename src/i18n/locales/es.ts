@@ -551,7 +551,7 @@ const es = {
       aria: 'Categoría Minciencias del grupo: {{first}} en {{firstYear}}, {{last}} en {{lastYear}}.',
       point: '{{convocation}}: categoría {{category}}',
       scale:
-        'Escala oficial: <b>A1</b> (máxima) &gt; <b>A</b> &gt; <b>B</b> &gt; <b>C</b> &gt; <b>D</b> &gt; <b>Reconocido</b>',
+        'Escala oficial: <b>A1</b> (máxima) > <b>A</b> > <b>B</b> > <b>C</b> > <b>D</b> > <b>Reconocido</b>',
       source: 'Resultados según el modelo de medición de grupos de Minciencias.',
     },
     ods: {
@@ -636,7 +636,7 @@ const es = {
       file: 'centros-de-investigacion-unisimon.csv',
     },
     detail: {
-      projects: 'Proyectos Top Seleccionados',
+      projects: 'Proyectos destacados Seleccionados',
       projectsLoading: 'Cargando proyectos del centro',
       noProjects: 'Este centro aún no tiene proyectos publicados.',
       loading: 'Cargando centro',
@@ -715,7 +715,7 @@ const es = {
     allAreas: 'Todas las áreas',
     openAccessOnly: 'Solo acceso abierto',
     sort: 'Orden',
-    sortRank: 'Mayor puntaje',
+    sortRank: 'Mayor impacto',
     sortRecent: 'Más recientes',
     sortCited: 'Más citadas',
     listTitle: 'Nuestras publicaciones de alto impacto.',
@@ -747,6 +747,7 @@ const es = {
       openAccess: 'Open Access',
       international: 'Coautoría internacional',
       correspondence: 'Correspondencia institucional',
+      rank: '#',
       link: 'Enlace',
       view: 'Ver',
       yes: 'Sí',
@@ -757,6 +758,7 @@ const es = {
       none: 'Sin filtros: se muestra todo el ranking.',
       search: 'Búsqueda «{{value}}»',
       order: 'Orden: {{value}}',
+      orderLabel: 'Orden',
     },
     criteria: {
       button: 'Criterios de ranking',
@@ -787,10 +789,10 @@ const es = {
     },
   },
   projects: {
-    metaTitle: 'Proyectos Top Seleccionados',
+    metaTitle: 'Proyectos destacados Seleccionados',
     metaDescription:
       'Proyectos de investigación de la Universidad Simón Bolívar: objetivo, centros y grupos, financiación, resultados, productos y ODS.',
-    crumb: '/ Proyectos Top Seleccionados',
+    crumb: '/ Proyectos destacados Seleccionados',
     title: 'Proyectos <hl>Top Seleccionados</hl>',
     lead: 'Proyectos que transforman el conocimiento en soluciones para la región: quién los ejecuta, quién los financia y qué resultados dejan.',
     statTotal: 'Proyectos destacados',
@@ -942,7 +944,7 @@ const es = {
       empty: 'Sin datos publicados',
       retry: 'Reintentar: {{area}}',
       groups: 'Grupos de investigación',
-      projects: 'Proyectos Top Seleccionados',
+      projects: 'Proyectos destacados Seleccionados',
       products: 'Publicaciones científicas',
       relations: 'Países con coautoría',
       groupsNote_one: 'Conformados en {{value}} centro',
@@ -1033,6 +1035,8 @@ const es = {
     partners_one: 'con {{list}}',
     partners_other: 'con {{list}} y otras',
     close: 'Cerrar publicaciones del país',
+    publicationsCaption: 'Publicaciones con el país',
+    orderedByImpact: 'Ordenadas por impacto (más citadas primero)',
     loadingPublications: 'Cargando publicaciones del país',
     more_one: 'Ver {{count}} publicación más',
     more_other: 'Ver {{count}} publicaciones más',

@@ -7,12 +7,11 @@ import { ErrorState } from '@/presentation/components/feedback/Feedback';
 import { Icon } from '@/presentation/components/ui/Icon';
 import { useGroupStaffing, useGroupTrajectory } from '@/presentation/hooks/use-groups';
 import { useLabels } from '@/presentation/hooks/use-labels';
+import { useComponentConfig } from '@/presentation/hooks/use-ui-config';
 import { TalentByGroup } from '@/presentation/components/groups/TalentByGroup';
 
 const card = 'rounded-2xl bg-surface-container-lowest p-5 shadow-sm ring-1 ring-border-subtle md:p-6';
 const kicker = 'text-label-md font-semibold tracking-wide text-on-surface-variant uppercase';
-/** Últimas convocatorias en el gráfico, como en Metri-K. */
-const LAST = 5;
 /** Paleta propia de la vista estadística (el resto del portal usa la escala verde de category-tone). */
 const TONE: Record<string, string> = {
   A1: 'bg-[#2FB386] text-white',
@@ -31,6 +30,8 @@ export function GroupsOverview({ groups }: { groups: Group[] }) {
   const { number, domain, convocation } = useLabels();
   const trajectory = useGroupTrajectory(true);
   const staffing = useGroupStaffing();
+  // Últimas convocatorias en el gráfico (originalmente 5, como en Metri-K).
+  const last = useComponentConfig('groups.trajectory').limit!;
   const totalContracted = (staffing.data ?? []).reduce((a, s) => a + s.contracted, 0);
   const [hidden, setHidden] = useState<ReadonlySet<string>>(new Set());
   const [selected, setSelected] = useState<string | null>(null);
@@ -42,7 +43,7 @@ export function GroupsOverview({ groups }: { groups: Group[] }) {
   const centers = new Set(groups.flatMap((g) => g.centerIds ?? [])).size;
   const byId = new Map(groups.filter(hasPublicDetail).map((g) => [g.id, g]));
 
-  const rows = (trajectory.data ?? []).slice(-LAST);
+  const rows = (trajectory.data ?? []).slice(-last);
   const shown = TRAJECTORY_CATEGORIES.filter((c) => !hidden.has(c) && rows.some((r) => r.counts[c]));
   const rawMax = Math.max(1, ...rows.flatMap((r) => shown.map((c) => r.counts[c] ?? 0)));
   const step = Math.max(1, Math.ceil(rawMax / 4));
@@ -178,7 +179,7 @@ export function GroupsOverview({ groups }: { groups: Group[] }) {
         <div className="flex items-start justify-between gap-4">
           <div>
             <h3 className="text-headline-sm font-bold text-primary">{t('overview.chartTitle')}</h3>
-            <p className="text-body-sm text-on-surface-variant">{t('overview.chartLead', { count: LAST })}</p>
+            <p className="text-body-sm text-on-surface-variant">{t('overview.chartLead', { count: last })}</p>
           </div>
           <button
             type="button"

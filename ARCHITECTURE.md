@@ -146,25 +146,30 @@ La tabla anterior resume las principales; el resto, por módulo de `scripts/api/
 | `relations.ts`     | `/api/relations/by-year`, `/countries`, `/countries/{ISO3}/publications` (`?year=` validado: 400 «Año inválido»)                        |
 | `orcid.ts`         | `/api/orcid/search?q=` (mín. 3 letras), `/api/orcid/{iD}` (400 si no es válido)                                                         |
 | `images.ts`        | `GET /api/investigators/{id}/photo`, `/api/centers/{id}/logo`, `/api/projects/{id}/photos/{slot}` (WebP; con `?v=` la URL es inmutable) |
+| `ui-config.ts`     | `GET /api/ui-config` → `{ version, config }` (lo publicado)                                                                             |
 
 ### Rutas de administración (token de administración)
 
 Aceptan cookie de sesión (`/api/admin/session`) o la cabecera `X-Admin-Token`. Las marcadas con «centro» exigen además `X-Center-Id` y `X-Center-Password` (la contraseña del director) y que el proyecto sea de ese centro.
 
-| Módulo             | Ruta                                                      | Método              | Efecto                                                                           |
-| ------------------ | --------------------------------------------------------- | ------------------- | -------------------------------------------------------------------------------- |
-| `admin-session.ts` | `/api/admin/session`                                      | GET / POST / DELETE | Comprobar, iniciar (valida el token una vez y fija la cookie) o cerrar la sesión |
-| `images.ts`        | `/api/investigators/{id}/photo`, `/api/centers/{id}/logo` | PUT·PATCH / DELETE  | Guardar (WebP ≤ 1 MB) o quitar                                                   |
-| `images.ts`        | `/api/projects/{id}/photos/{slot}`                        | PUT·PATCH / DELETE  | Igual, con «centro»                                                              |
-| `centers.ts`       | `/api/centers/{id}/website`                               | PUT                 | Página oficial (URL http/s, `null` o `""` la quita)                              |
-| `centers.ts`       | `/api/centers/{id}/password`                              | PUT                 | Contraseña del centro (mín. 8; `null` la quita)                                  |
-| `centers.ts`       | `/api/centers/{id}/access`                                | GET                 | Comprobar la contraseña del centro                                               |
-| `projects.ts`      | `/api/projects/{id}/personal`                             | GET / PATCH         | Listar (con cédulas) o agregar integrante en Metri-K; «centro»                   |
-| `projects.ts`      | `/api/projects/{id}/personal/{cédula}`                    | DELETE              | Quitar integrante; «centro»                                                      |
-| `ranking.ts`       | `/api/ranking`                                            | GET                 | Lista del ranking para el admin (incluye ocultos)                                |
-| `ranking.ts`       | `/api/ranking`, `/top12`, `/top60`                        | PUT·PATCH / DELETE  | Cargar el Excel del ranking (general o por apartado) o vaciarlo                  |
-| `ranking.ts`       | `/api/ranking/visibility`, `/api/ranking/{id}`            | PUT                 | Mostrar u ocultar a varios o a uno                                               |
-| `publications.ts`  | `/api/publications`                                       | PUT·PATCH / DELETE  | Cargar el ranking de publicaciones o vaciarlo                                    |
+| Módulo             | Ruta                                                      | Método              | Efecto                                                                                          |
+| ------------------ | --------------------------------------------------------- | ------------------- | ----------------------------------------------------------------------------------------------- |
+| `admin-session.ts` | `/api/admin/session`                                      | GET / POST / DELETE | Comprobar, iniciar (valida el token una vez y fija la cookie) o cerrar la sesión                |
+| `images.ts`        | `/api/investigators/{id}/photo`, `/api/centers/{id}/logo` | PUT·PATCH / DELETE  | Guardar (WebP ≤ 1 MB) o quitar                                                                  |
+| `images.ts`        | `/api/projects/{id}/photos/{slot}`                        | PUT·PATCH / DELETE  | Igual, con «centro»                                                                             |
+| `centers.ts`       | `/api/centers/{id}/website`                               | PUT                 | Página oficial (URL http/s, `null` o `""` la quita)                                             |
+| `centers.ts`       | `/api/centers/{id}/password`                              | PUT                 | Contraseña del centro (mín. 8; `null` la quita)                                                 |
+| `centers.ts`       | `/api/centers/{id}/access`                                | GET                 | Comprobar la contraseña del centro                                                              |
+| `projects.ts`      | `/api/projects/{id}/personal`                             | GET / PATCH         | Listar (con cédulas) o agregar integrante en Metri-K; «centro»                                  |
+| `projects.ts`      | `/api/projects/{id}/personal/{cédula}`                    | DELETE              | Quitar integrante; «centro»                                                                     |
+| `ranking.ts`       | `/api/ranking`                                            | GET                 | Lista del ranking para el admin (incluye ocultos)                                               |
+| `ranking.ts`       | `/api/ranking`, `/top12`, `/top60`                        | PUT·PATCH / DELETE  | Cargar el Excel del ranking (general o por apartado) o vaciarlo                                 |
+| `ranking.ts`       | `/api/ranking/visibility`, `/api/ranking/{id}`            | PUT                 | Mostrar u ocultar a varios o a uno                                                              |
+| `publications.ts`  | `/api/publications`                                       | PUT·PATCH / DELETE  | Cargar el ranking de publicaciones o vaciarlo                                                   |
+| `ui-config.ts`     | `/api/portal/config`                                      | GET                 | Portal: borrador, publicado, historial y permisos (`portal.view`; IAM de noticias, no el token) |
+| `ui-config.ts`     | `/api/portal/config/draft`                                | PUT / DELETE        | Guardar (`portal.edit`) o descartar (`portal.admin`) el borrador; 409 si la versión cambió      |
+| `ui-config.ts`     | `/api/portal/config/rollback`, `/published`               | PUT                 | Volver a una versión (`portal.admin`) o publicar el borrador (`portal.publish`)                 |
+| `ui-config.ts`     | `/api/portal/audit`, `/sources`                           | GET                 | Auditoría paginada y salud de fuentes (`portal.view`)                                           |
 
 ### Autenticación, cachés y errores
 
@@ -181,3 +186,7 @@ Aceptan cookie de sesión (`/api/admin/session`) o la cabecera `X-Admin-Token`. 
 3. **Exposición de datos en Metri-K:** pendiente de corregir en origen (ver arriba).
 4. Relacionamiento muestra el mapa de coautorías por país de la API de colaboración (`CRIS_COLLAB_URL`); se pide en el navegador, no en el prerender. Antes mostraba una página "en construcción" (`noindex`) hasta tener fuente de datos. Productos muestra el ranking de publicaciones Scopus cargado en `/admin/produccion`.
 5. **Proyectos:** Metri-K entrega centros y grupos por nombre (sin id); la ficha los enlaza cuando el nombre coincide con uno publicado.
+
+## Portal administrativo de configuración de UI
+
+El portal público se puede configurar (ocultar secciones, columnas, límites y textos es/en/pt) desde el panel de noticias, con borrador, publicación, historial y auditoría. Auditoría, endpoints, trazabilidad, ADRs, contratos, seguridad y operación: [docs/PORTAL_ADMIN.md](docs/PORTAL_ADMIN.md).

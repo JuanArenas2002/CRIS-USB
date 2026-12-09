@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { PublicationFilters, PublicationQueries } from '@/application/publications/publication-queries';
 import { PUBLICATION_SORTS, type PublicationSort } from '@/domain/publications/publication';
 import { useDebounce } from './use-debounce';
+import { useComponentConfig } from './use-ui-config';
 
 export const PublicationQueriesContext = createContext<PublicationQueries | null>(null);
 
@@ -13,7 +14,11 @@ function usePublicationQueries() {
   return q;
 }
 
-export const usePublications = (f: PublicationFilters) => useQuery(usePublicationQueries().list(f));
+/** Página de /productos: su tamaño es el límite configurado de 'products.table' (sin config, el original). */
+export function usePublications(f: PublicationFilters) {
+  const { limit } = useComponentConfig('products.table');
+  return useQuery(usePublicationQueries().list(f, limit));
+}
 export const usePublicationStats = () => useQuery(usePublicationQueries().stats());
 
 /** Evolución anual con los filtros de la lista; no se pide hasta que se abre el gráfico. */

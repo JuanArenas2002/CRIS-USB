@@ -3,7 +3,9 @@ dist
 dist-ssr
 .env
 .env.local
-data/
+data/*
+# Configuración publicada del portal (/admin/portal): sí va al repo.
+!data/ui-config.json
 tsconfig.tsbuildinfo
 .vercel
 

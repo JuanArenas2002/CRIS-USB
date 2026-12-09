@@ -11,6 +11,7 @@ import { projectAdminRoutes, projectPublicRoutes } from './projects.ts';
 import { publicationAdminRoutes, publicationPublicRoutes } from './publications.ts';
 import { rankingAdminRoutes } from './ranking.ts';
 import { relationRoutes } from './relations.ts';
+import { portalRoutes, uiConfigPublicRoutes } from './ui-config.ts';
 
 /** /api/admin/session: ella misma decide por método (GET comprueba, POST inicia, DELETE cierra). */
 export const SESSION_ROUTE: Route = adminSessionRoute;
@@ -37,4 +38,8 @@ export const PUBLIC_ROUTES: readonly Route[] = [
   ...relationRoutes,
   ...projectPublicRoutes,
   ...centerPublicRoutes,
+  ...uiConfigPublicRoutes,
 ];
+
+/** /api/portal/*: portal administrativo. Se autoriza con el IAM de noticias (portal-auth.ts), no con el token; va antes del gate. */
+export const PORTAL_ROUTES: readonly Route[] = portalRoutes;

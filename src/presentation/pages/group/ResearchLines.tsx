@@ -4,6 +4,7 @@ import type { GroupLine } from '@/domain/groups/group';
 import { AutoTranslateNote, sourceLang } from '@/presentation/components/ui/AutoTranslate';
 import { Icon } from '@/presentation/components/ui/Icon';
 import { useAutoTranslate } from '@/presentation/hooks/use-auto-translate';
+import { useComponentConfig } from '@/presentation/hooks/use-ui-config';
 
 const LINE_FIELDS = [
   { key: 'objective', label: 'detail.lineObjective', icon: 'flag' },
@@ -13,9 +14,6 @@ const LINE_FIELDS = [
 
 /** Metri-K trae algunos nombres en minúscula ("frontera y derechos humanos"). */
 const capitalize = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
-
-/** Más de 6 líneas: se muestran 6 y el resto con «Ver más líneas». */
-const LINES_PREVIEW = 6;
 
 /** Los campos de texto que tiene una línea (los vacíos no se muestran). */
 const filledFields = (line: GroupLine) => LINE_FIELDS.filter((f) => line[f.key]);
@@ -27,8 +25,10 @@ export function ResearchLines({ lines }: { lines: GroupLine[] }) {
   const tr = useAutoTranslate(lines.flatMap((l) => [l.name, ...LINE_FIELDS.map((f) => l[f.key] ?? '')]));
   const text = (line: number, field: number) => tr.texts[line * stride + field];
   const [showAll, setShowAll] = useState(false);
-  const shown = showAll ? lines : lines.slice(0, LINES_PREVIEW);
-  const hidden = lines.length - LINES_PREVIEW;
+  // Más líneas que el límite (originalmente 6): se muestra el límite y el resto con «Ver más líneas».
+  const preview = useComponentConfig('group.lines').limit!;
+  const shown = showAll ? lines : lines.slice(0, preview);
+  const hidden = lines.length - preview;
   return (
     <div className="flex-1 border-border-subtle/60 pb-6 lg:border-r lg:pr-6 lg:pb-0 max-lg:border-b">
       <h3 className="mb-3.5 flex items-center gap-2 text-headline-sm font-bold tracking-tight text-primary">

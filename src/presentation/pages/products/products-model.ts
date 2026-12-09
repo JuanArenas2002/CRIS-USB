@@ -87,9 +87,9 @@ export function statCards(t: PublicationsT, s: PublicationStats | undefined): St
   ];
 }
 
-const SORT_LABELS = { rank: 'sortRank', recent: 'sortRecent', cited: 'sortCited' } as const;
+export const SORT_LABELS = { rank: 'sortRank', recent: 'sortRecent', cited: 'sortCited' } as const;
 
-/** Filtros activos como frases cortas, en el orden de la barra de filtros; el orden por puntaje no cuenta. */
+/** Filtros activos como frases cortas, en el orden de la barra de filtros; el orden va aparte. */
 export function activeFilterParts(
   t: PublicationsT,
   f: Pick<PublicationQuery, 'search' | 'yearFrom' | 'yearTo' | 'type' | 'area' | 'openAccess' | 'sort'>,
@@ -103,7 +103,6 @@ export function activeFilterParts(
     f.type ? `${t('type')}: ${domain(f.type)}` : '',
     f.area ? `${t('area')}: ${domain(f.area)}` : '',
     f.openAccess ? t('openAccessOnly') : '',
-    f.sort && f.sort !== 'rank' ? t('activeFilters.order', { value: t(SORT_LABELS[f.sort]) }) : '',
   ].filter(Boolean);
 }
 
