@@ -25,6 +25,8 @@ import { AppProviders, AppRoutes, createQueryClient } from '@/app/App';
 import { authorQueries } from '@/application/authors/author-queries';
 import { authorStats, featuredAuthors, queryAuthors, type AuthorProfile } from '@/domain/authors/author';
 import type { AuthorRepository } from '@/domain/authors/author-repository';
+import type { UiConfig } from '@/domain/ui-config/ui-config';
+import { UiConfigSourceContext } from '@/presentation/hooks/use-ui-config';
 
 export function makeAuthor(over: Partial<AuthorProfile> = {}): AuthorProfile {
   return {
@@ -310,6 +312,38 @@ export function renderApp(
         <AppRoutes />
       </MemoryRouter>
     </AppProviders>,
+  );
+}
+
+/** Como renderApp, pero con una config de UI publicada (la fuente entrega `config`). */
+export function renderAppWithConfig(
+  url: string,
+  config: UiConfig,
+  repo: AuthorRepository = fakeRepo(),
+  groupRepo = fakeGroupRepo(),
+  centerRepo = fakeCenterRepo(),
+  publicationRepo = fakePublicationRepo(),
+  projectRepo = fakeProjectRepo(),
+  relationsRepo = fakeRelationsRepo(),
+) {
+  const queryClient = createQueryClient();
+  queryClient.setDefaultOptions({ queries: { ...queryClient.getDefaultOptions().queries, retry: false } });
+  return render(
+    <UiConfigSourceContext.Provider value={async () => config}>
+      <AppProviders
+        queryClient={queryClient}
+        queries={authorQueries(repo)}
+        groups={groupQueries(groupRepo)}
+        centers={centerQueries(centerRepo)}
+        publications={publicationQueries(publicationRepo)}
+        projects={projectQueries(projectRepo)}
+        relations={relationQueries(relationsRepo)}
+      >
+        <MemoryRouter initialEntries={[url]}>
+          <AppRoutes />
+        </MemoryRouter>
+      </AppProviders>
+    </UiConfigSourceContext.Provider>,
   );
 }
 

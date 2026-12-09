@@ -1,6 +1,13 @@
 // Elige dónde viven fotos, logos, páginas oficiales de centros, ranking y publicaciones: Vercel Blob si el store está conectado (token o BLOB_STORE_ID, que
 // Vercel inyecta al conectarlo); si no, disco (local o servidor propio). En Vercel no hay disco.
-import { createBlobMapStore, createBlobPhotoStore, type BlobAccess } from './blob-store.ts';
+import fs from 'node:fs';
+import path from 'node:path';
+import {
+  createBlobDocStore,
+  createBlobMapStore,
+  createBlobPhotoStore,
+  type BlobAccess,
+} from './blob-store.ts';
 import {
   createDiskMapStore,
   normalizeFlag,
@@ -22,6 +29,33 @@ export const DEFAULT_CENTER_PASSWORDS_FILE = 'data/center-passwords.json';
 export const DEFAULT_RANKING_FILE = 'data/ranking.json';
 export const DEFAULT_RANKING_HIDDEN_FILE = 'data/ranking-hidden.json';
 export const DEFAULT_PUBLICATIONS_FILE = 'data/publications.json';
+export const DEFAULT_UI_CONFIG_FILE = 'data/ui-config.json';
+
+/** Un documento JSON completo (no un mapa por id): la configuración de UI del portal administrativo. */
+export interface DocStore {
+  /** `null` si aún no existe. */
+  read(): Promise<unknown>;
+  write(doc: unknown): Promise<void>;
+}
+
+/** JSON en disco con escritura atómica (.tmp + rename), como los almacenes de ods-store.ts. */
+export function createDiskDocStore(file: string): DocStore {
+  return {
+    async read() {
+      try {
+        return JSON.parse(fs.readFileSync(file, 'utf8')) as unknown;
+      } catch {
+        return null; // sin archivo o ilegible: documento vacío
+      }
+    },
+    async write(doc) {
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      const tmp = `${file}.${process.pid}.tmp`;
+      fs.writeFileSync(tmp, JSON.stringify(doc, null, 2));
+      fs.renameSync(tmp, file); // reemplazo atómico
+    },
+  };
+}
 
 export interface StoreOptions {
   photosDir?: string;
@@ -37,6 +71,8 @@ export interface StoreOptions {
   rankingHiddenFile?: string;
   /** Ranking de publicaciones Scopus de /admin/produccion, por puesto. */
   publicationsFile?: string;
+  /** Configuración de UI del portal administrativo (documento único). */
+  uiConfigFile?: string;
   /** BLOB_READ_WRITE_TOKEN. */
   blobToken?: string;
   /** BLOB_STORE_ID (store conectado por OIDC). */
@@ -59,6 +95,7 @@ const unconfigured = (): {
   rankingHidden: MapStore<true>;
   rankingTiers: Record<RankingTier, MapStore<AuthorRanking>>;
   publications: MapStore<StoredPublication>;
+  uiConfig: DocStore;
 } => {
   const fail = async (): Promise<never> => {
     throw new Error(NO_BLOB);
@@ -82,6 +119,7 @@ const unconfigured = (): {
       top60: { all: async () => ({}), set: fail, replace: fail },
     },
     publications: { all: async () => ({}), set: fail, replace: fail },
+    uiConfig: { read: async () => null, write: fail },
   };
 };
 
@@ -94,6 +132,7 @@ export function createStores({
   rankingFile,
   rankingHiddenFile,
   publicationsFile,
+  uiConfigFile,
   blobToken,
   blobStoreId,
   blobAccess,
@@ -119,6 +158,7 @@ export function createStores({
         top60: createBlobMapStore(cfg, 'cris/ranking-top60.json', normalizeRanking),
       },
       publications: createBlobMapStore(cfg, 'cris/publications.json', normalizePublication),
+      uiConfig: createBlobDocStore(cfg, 'cris/ui-config.json'),
     };
   }
   if (onVercel) return { kind: 'none' as const, ...unconfigured() };
@@ -141,6 +181,7 @@ export function createStores({
       top60: createDiskMapStore(besideRanking('top60'), normalizeRanking),
     },
     publications: createDiskMapStore(publicationsFile || DEFAULT_PUBLICATIONS_FILE, normalizePublication),
+    uiConfig: createDiskDocStore(uiConfigFile || DEFAULT_UI_CONFIG_FILE),
   };
 }
 
@@ -161,6 +202,7 @@ export const storeOptionsFromEnv = (env: Record<string, string | undefined>): St
   rankingFile: env.CRIS_RANKING_FILE,
   rankingHiddenFile: env.CRIS_RANKING_HIDDEN_FILE,
   publicationsFile: env.CRIS_PUBLICATIONS_FILE,
+  uiConfigFile: env.CRIS_UI_CONFIG_FILE,
   blobToken: env.BLOB_READ_WRITE_TOKEN || byPrefix(env, '_READ_WRITE_TOKEN', 'vercel_blob_rw_'),
   blobStoreId: env.BLOB_STORE_ID || byPrefix(env, '_STORE_ID', 'store_'),
   blobAccess: env.CRIS_BLOB_ACCESS,

@@ -5,7 +5,7 @@ import { call } from '@/infrastructure/news/news-http';
 export const POLICY_KINDS = ['privacy_policy', 'cookie_policy', 'privacy_notice'] as const;
 export type PolicyKind = (typeof POLICY_KINDS)[number];
 
-const policySchema = z.object({
+export const policySchema = z.object({
   kind: z.enum(POLICY_KINDS),
   version: z.number(),
   title: z.string(),
@@ -13,7 +13,7 @@ const policySchema = z.object({
   content: z.string(), // HTML saneado por el backend (nh3)
   effective_at: z.string(),
 });
-const currentSchema = policySchema.extend({
+export const currentSchema = policySchema.extend({
   versions: z.array(z.object({ version: z.number(), effective_at: z.string(), title: z.string() })),
 });
 const technologySchema = z.object({
@@ -23,7 +23,7 @@ const technologySchema = z.object({
   provider: z.string(),
   purpose: z.string(),
 });
-const categorySchema = z.object({
+export const categorySchema = z.object({
   code: z.string(),
   name: z.string(),
   description: z.string(),

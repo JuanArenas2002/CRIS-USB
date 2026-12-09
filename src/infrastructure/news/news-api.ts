@@ -130,7 +130,7 @@ export interface NewsInput {
 }
 
 const item = z.object({ id: z.number(), code: z.string(), name: z.string() });
-const catalogsSchema = z.object({
+export const catalogsSchema = z.object({
   statuses: z.array(item),
   relevance_levels: z.array(item),
   scope_types: z.array(item),

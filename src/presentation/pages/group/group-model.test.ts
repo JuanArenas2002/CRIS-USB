@@ -48,6 +48,20 @@ test('integrantes: el líder primero, luego por categoría y nombre; la búsqued
   );
   expect(sorted.map((m) => m.id)).toEqual([3, 4, 2, 1]);
 
+  // Con perfil Unisimón publicado van antes que el resto, aunque su categoría sea menor.
+  const noProfile = (m: GroupMember) => ({ ...m, profilePublished: false });
+  const withProfiles = sortMembers(
+    [
+      noProfile(member(4, 'Ana Sénior', 'senior')),
+      member(1, 'Beto Sin Categoría'),
+      member(2, 'Carla Junior', 'junior'),
+      noProfile(member(3, 'Zoe Lider')),
+    ],
+    leader,
+    'es',
+  );
+  expect(withProfiles.map((m) => m.id)).toEqual([3, 2, 1, 4]);
+
   const label = (id: string) => (id === 'senior' ? 'Investigador Sénior' : 'Investigador Junior');
   expect(filterMembers(sorted, '', label)).toBe(sorted);
   expect(filterMembers(sorted, 'SENIOR', label).map((m) => m.id)).toEqual([4]); // por categoría visible

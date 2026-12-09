@@ -11,8 +11,16 @@ import { ClearFilters, FilterSelect } from '@/presentation/components/ui/FilterS
 import { useDocumentMetadata } from '@/presentation/hooks/use-document-metadata';
 import { useGroups } from '@/presentation/hooks/use-groups';
 import { useLabels } from '@/presentation/hooks/use-labels';
+import { useShown } from '@/presentation/hooks/use-ui-config';
 import { ORGANIZATION, absoluteUrl, safeJson } from '@/shared/seo';
 import { Trajectory } from '@/presentation/components/ui/Trajectory';
+
+const HERO_COLS: Record<number, string> = {
+  1: 'sm:grid-cols-1',
+  2: 'sm:grid-cols-2',
+  3: 'sm:grid-cols-3',
+  4: 'sm:grid-cols-4',
+};
 
 const fieldClass =
   'h-11 rounded-xl bg-canvas-cream text-on-surface transition-all focus:bg-surface-container-lowest focus:ring-2 focus:ring-secondary focus:outline-none';
@@ -21,6 +29,8 @@ export function GroupsPage() {
   const { data, isError, error, refetch } = useGroups();
   const { t } = useTranslation(['groups', 'common', 'authors']);
   const { number, domain } = useLabels();
+  const showHero = useShown('groups.hero');
+  const showList = useShown('groups.list');
   const [params, setParams] = useSearchParams();
   const search = params.get('q') ?? '';
   const catParam = params.get('cat');
@@ -54,6 +64,33 @@ export function GroupsPage() {
   const groups = data ?? [];
   const visible = filterGroups(groups, { search, category, type });
   const byCategory = (c: string) => groups.filter((g) => g.category === c).length;
+
+  const heroStats = [
+    {
+      key: 'active',
+      label: t('statActive'),
+      value: data && groups.length,
+      accent: 'text-surface-container-lowest',
+    },
+    {
+      key: 'a1',
+      label: t('statCategory', { category: 'A1' }),
+      value: data && byCategory('A1'),
+      accent: 'text-secondary-fixed',
+    },
+    {
+      key: 'a',
+      label: t('statCategory', { category: 'A' }),
+      value: data && byCategory('A'),
+      accent: 'text-surface-container-lowest',
+    },
+    {
+      key: 'bc',
+      label: t('statBC'),
+      value: data && byCategory('B') + byCategory('C'),
+      accent: 'text-tertiary-fixed',
+    },
+  ].filter((s) => showHero(s.key));
 
   const jsonLd = data && {
     '@context': 'https://schema.org',
@@ -104,41 +141,20 @@ export function GroupsPage() {
             </h1>
             <p className="text-body-lg text-primary-fixed-dim">{t('lead')}</p>
           </div>
-          <dl className="grid grid-cols-2 gap-4 border-t border-primary-container pt-2 sm:grid-cols-4">
-            {[
-              {
-                key: 'active',
-                label: t('statActive'),
-                value: data && groups.length,
-                accent: 'text-surface-container-lowest',
-              },
-              {
-                key: 'A1',
-                label: t('statCategory', { category: 'A1' }),
-                value: data && byCategory('A1'),
-                accent: 'text-secondary-fixed',
-              },
-              {
-                key: 'A',
-                label: t('statCategory', { category: 'A' }),
-                value: data && byCategory('A'),
-                accent: 'text-surface-container-lowest',
-              },
-              {
-                key: 'BC',
-                label: t('statBC'),
-                value: data && byCategory('B') + byCategory('C'),
-                accent: 'text-tertiary-fixed',
-              },
-            ].map((s) => (
-              <div key={s.key} className="flex flex-col-reverse">
-                <dt className="text-label-sm text-primary-fixed-dim">{s.label}</dt>
-                <dd className={`text-stat-metric font-bold ${s.accent}`}>
-                  {s.value === undefined ? '—' : number(s.value)}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          {heroStats.length ? (
+            <dl
+              className={`grid grid-cols-2 gap-4 border-t border-primary-container pt-2 ${HERO_COLS[heroStats.length]}`}
+            >
+              {heroStats.map((s) => (
+                <div key={s.key} className="flex flex-col-reverse">
+                  <dt className="text-label-sm text-primary-fixed-dim">{s.label}</dt>
+                  <dd className={`text-stat-metric font-bold ${s.accent}`}>
+                    {s.value === undefined ? '—' : number(s.value)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
         </div>
       </section>
 
@@ -268,10 +284,10 @@ export function GroupsPage() {
             visible.length ? (
               view === 'lista' ? (
                 <div className="overflow-hidden rounded-2xl bg-surface-container-lowest shadow-sm ring-1 ring-border-subtle">
-                  <GroupRowHeader />
+                  <GroupRowHeader show={showList} />
                   <ul className="divide-y divide-border-subtle">
                     {visible.map((g) => (
-                      <GroupRow key={g.id} group={g} />
+                      <GroupRow key={g.id} group={g} show={showList} />
                     ))}
                   </ul>
                 </div>

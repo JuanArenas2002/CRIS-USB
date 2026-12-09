@@ -1,9 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { CONTACT_EMAIL } from '@/shared/contact';
 import { Icon } from '@/presentation/components/ui/Icon';
+import { useComponentConfig } from '@/presentation/hooks/use-ui-config';
 
 export function ContactCta() {
   const { t } = useTranslation();
+  const { visible } = useComponentConfig('layout.contact');
+  if (!visible) return null;
   return (
     <section aria-labelledby="cta-title" className="w-full bg-cta-sage py-10 text-primary-container">
       <div className="container-page flex flex-col items-center justify-between gap-4 md:flex-row">

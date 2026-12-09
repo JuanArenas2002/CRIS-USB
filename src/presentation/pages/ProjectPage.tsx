@@ -7,10 +7,12 @@ import { parseAuthorId } from '@/domain/authors/author';
 import { projectProducts, projectSlug, type Project } from '@/domain/projects/project';
 import { EMPTY_FILTERS, ProductsTable } from '@/presentation/components/authors/ProductsTable';
 import { ErrorState } from '@/presentation/components/feedback/Feedback';
+import { Configurable } from '@/presentation/components/ui/Configurable';
 import { Carousel } from '@/presentation/components/ui/Carousel';
 import { Icon } from '@/presentation/components/ui/Icon';
 import { useDocumentMetadata } from '@/presentation/hooks/use-document-metadata';
 import { useProjectQueries } from '@/presentation/hooks/use-projects';
+import { useShown } from '@/presentation/hooks/use-ui-config';
 import { safeJson } from '@/shared/seo';
 import { NotFoundPage } from './NotFoundPage';
 import { projectPath } from './ProjectsPage';
@@ -53,6 +55,7 @@ function ProjectProfile({ project: p }: { project: Project }) {
   const { t } = useTranslation(['projects', 'common', 'groups']);
   const path = projectPath(p);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const showRelated = useShown('project.related');
 
   useDocumentMetadata({ title: p.title, description: projectDescription(t, p.objective), path });
 
@@ -68,23 +71,29 @@ function ProjectProfile({ project: p }: { project: Project }) {
       <div className="container-page mt-8 flex flex-col gap-12">
         <ProjectInstitutional project={p} />
         {/* Marco y objetivos, con los ODS en una columna a la derecha */}
-        <ProjectFramework project={p} />
+        <Configurable id="project.framework">
+          <ProjectFramework project={p} />
+        </Configurable>
 
         {/* Fotos asociadas (/admin/proyectos/fotos) */}
         {p.gallery.length ? (
-          <section>
-            <SectionTitle>{t('detail.gallery')}</SectionTitle>
-            <Carousel
-              label={t('detail.gallery')}
-              images={p.gallery.map((g, i) => ({
-                src: withBaseUrl(g.url),
-                alt: t('detail.galleryAlt', { n: i + 1, title: p.title }),
-              }))}
-            />
-          </section>
+          <Configurable id="project.gallery">
+            <section>
+              <SectionTitle>{t('detail.gallery')}</SectionTitle>
+              <Carousel
+                label={t('detail.gallery')}
+                images={p.gallery.map((g, i) => ({
+                  src: withBaseUrl(g.url),
+                  alt: t('detail.galleryAlt', { n: i + 1, title: p.title }),
+                }))}
+              />
+            </section>
+          </Configurable>
         ) : null}
 
-        <ProjectTeam project={p} />
+        <Configurable id="project.related">
+          <ProjectTeam project={p} show={showRelated} />
+        </Configurable>
 
         {/* Productos: misma tabla que en el perfil del investigador */}
         <section>

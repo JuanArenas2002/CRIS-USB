@@ -67,7 +67,9 @@ export function NewsHeader({
   crumbs: ReactNode;
   kicker: ReactNode;
   title: string;
-  summary: string;
+  /** null = el admin ocultó el resumen. */
+  summary: string | null;
+  /** null = el admin ocultó todos los datos de la meta. */
   meta: ReactNode;
   image: HeaderImage | null;
   /** Ancho del contenido (el mismo que el cuerpo de la página). */
@@ -81,10 +83,12 @@ export function NewsHeader({
       <h1 className={`font-bold tracking-tight text-surface-container-lowest ${TITLE[t.title_size]}`}>
         {title}
       </h1>
-      <p className="text-lg leading-8 text-primary-fixed-dim sm:text-xl">{summary}</p>
-      <div className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/15 pt-4 text-label-md text-primary-fixed-dim">
-        {meta}
-      </div>
+      {summary !== null && <p className="text-lg leading-8 text-primary-fixed-dim sm:text-xl">{summary}</p>}
+      {meta && (
+        <div className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/15 pt-4 text-label-md text-primary-fixed-dim">
+          {meta}
+        </div>
+      )}
     </div>
   );
   const photo = (img: HeaderImage, className: string, sizes: string, onDark = true) => (

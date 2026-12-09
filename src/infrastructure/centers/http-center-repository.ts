@@ -30,9 +30,9 @@ const info = {
   website: z.url({ protocol: /^https?$/ }).nullable(),
 };
 
-const centerSchema = z.object(info) as unknown as z.ZodType<Center>;
+export const centerSchema = z.object(info) as unknown as z.ZodType<Center>;
 
-const detailSchema = z.object({
+export const detailSchema = z.object({
   ...info,
   lines: z.array(z.object({ id: z.number().int(), code: z.string().nullable(), name: z.string() })),
   resolutions: z.array(

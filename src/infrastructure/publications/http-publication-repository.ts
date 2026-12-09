@@ -32,14 +32,14 @@ const publication = z.object({
   authors: z.array(z.object({ id: z.number().int(), name: z.string(), published: z.boolean() })),
 });
 
-const pageSchema = z.object({
+export const pageSchema = z.object({
   items: z.array(publication.extend({ position: z.number().int() })),
   total: z.number().int(),
   page: z.number().int(),
   pages: z.number().int(),
 }) as unknown as z.ZodType<PublicationPage>;
 
-const statsSchema = z.object({
+export const statsSchema = z.object({
   total: z.number().int(),
   q1: z.number().int(),
   openAccess: z.number().int(),
@@ -50,7 +50,7 @@ const statsSchema = z.object({
   areas: z.array(z.string()),
 }) as unknown as z.ZodType<PublicationStats>;
 
-const yearsSchema = z.array(
+export const yearsSchema = z.array(
   z.object({
     year: z.number().int(),
     nc: z.number().int(),

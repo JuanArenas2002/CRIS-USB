@@ -99,21 +99,21 @@ const production = z
   })
   .nullable();
 export const authorFields = author;
-const authorSchema = z.object(author) as unknown as z.ZodType<Author>;
-const profileSchema = z.object({
+export const authorSchema = z.object(author) as unknown as z.ZodType<Author>;
+export const profileSchema = z.object({
   ...author,
   groups: z.array(groupRef),
   production,
 }) as unknown as z.ZodType<AuthorProfile>;
 
-const pageSchema = z.object({
+export const pageSchema = z.object({
   items: z.array(authorSchema),
   total: z.number().int(),
   page: z.number().int(),
   pages: z.number().int(),
 });
 
-const statsSchema = z.object({
+export const statsSchema = z.object({
   total: z.number().int(),
   byCategory: z.record(categoryId, z.number().int()),
 }) as unknown as z.ZodType<AuthorStats>;

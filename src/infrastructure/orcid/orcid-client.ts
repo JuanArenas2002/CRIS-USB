@@ -23,7 +23,7 @@ const affiliation = z.object({
   putCode: z.number().nullable(),
 });
 
-const profileSchema: z.ZodType<OrcidProfile> = z.object({
+export const profileSchema: z.ZodType<OrcidProfile> = z.object({
   orcid: z.string(),
   uri: z.string(),
   givenName: z.string().nullable(),
@@ -39,7 +39,7 @@ const profileSchema: z.ZodType<OrcidProfile> = z.object({
   educations: z.array(affiliation),
 });
 
-const hitsSchema: z.ZodType<OrcidSearchHit[]> = z.array(
+export const hitsSchema: z.ZodType<OrcidSearchHit[]> = z.array(
   z.object({ orcid: z.string(), name: z.string(), institutions: z.array(z.string()) }),
 );
 

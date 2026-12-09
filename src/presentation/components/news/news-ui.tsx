@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { newsApi, responsiveImage, type News } from '@/infrastructure/news/news-api';
 import { Icon } from '@/presentation/components/ui/Icon';
 import { Marker } from '@/presentation/components/ui/Trajectory';
+import { useComponentConfig } from '@/presentation/hooks/use-ui-config';
 
 /** Piezas comunes de la portada de noticias y de cada noticia (estructura de portal informativo). */
 
@@ -241,8 +242,9 @@ export function NewsCard({
 }
 
 /** Columna "Lo último": las más recientes por fecha de publicación, con hora relativa. */
-export function LatestNews({ excludeId, limit = 6 }: { excludeId?: number; limit?: number }) {
+export function LatestNews({ excludeId }: { excludeId?: number }) {
   const { t, i18n } = useTranslation('home');
+  const limit = useComponentConfig('news.latest').limit ?? 6;
   const list = useQuery({
     queryKey: ['public-news', 'latest'],
     queryFn: () => newsApi.publicList(12),

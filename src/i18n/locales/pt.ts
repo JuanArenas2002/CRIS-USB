@@ -545,7 +545,7 @@ const pt: typeof es = {
       aria: 'Categoria Minciencias do grupo: {{first}} em {{firstYear}}, {{last}} em {{lastYear}}.',
       point: '{{convocation}}: categoria {{category}}',
       scale:
-        'Escala oficial: <b>A1</b> (máxima) &gt; <b>A</b> &gt; <b>B</b> &gt; <b>C</b> &gt; <b>D</b> &gt; <b>Reconhecido</b>',
+        'Escala oficial: <b>A1</b> (máxima) > <b>A</b> > <b>B</b> > <b>C</b> > <b>D</b> > <b>Reconhecido</b>',
       source: 'Resultados segundo o modelo de medição de grupos do Minciencias.',
     },
     ods: {
@@ -708,7 +708,7 @@ const pt: typeof es = {
     allAreas: 'Todas as áreas',
     openAccessOnly: 'Somente acesso aberto',
     sort: 'Ordem',
-    sortRank: 'Maior pontuação',
+    sortRank: 'Maior impacto',
     sortRecent: 'Mais recentes',
     sortCited: 'Mais citadas',
     listTitle: 'Nossas publicações de alto impacto.',
@@ -740,6 +740,7 @@ const pt: typeof es = {
       openAccess: 'Open Access',
       international: 'Coautoria internacional',
       correspondence: 'Correspondência institucional',
+      rank: '#',
       link: 'Link',
       view: 'Ver',
       yes: 'Sim',
@@ -750,6 +751,7 @@ const pt: typeof es = {
       none: 'Sem filtros: todo o ranking é exibido.',
       search: 'Busca «{{value}}»',
       order: 'Ordem: {{value}}',
+      orderLabel: 'Ordem',
     },
     criteria: {
       button: 'Critérios do ranking',
@@ -1026,6 +1028,8 @@ const pt: typeof es = {
     partners_one: 'com {{list}}',
     partners_other: 'com {{list}} e outras',
     close: 'Fechar publicações do país',
+    publicationsCaption: 'Publicações com o país',
+    orderedByImpact: 'Ordenadas por impacto (mais citadas primeiro)',
     loadingPublications: 'Carregando publicações do país',
     more_one: 'Ver mais {{count}} publicação',
     more_other: 'Ver mais {{count}} publicações',

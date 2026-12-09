@@ -6,6 +6,7 @@ import { hasPublicDetail, type Group } from '@/domain/groups/group';
 import { ErrorState } from '@/presentation/components/feedback/Feedback';
 import { useGroupStaffing } from '@/presentation/hooks/use-groups';
 import { useLabels } from '@/presentation/hooks/use-labels';
+import { useComponentConfig } from '@/presentation/hooks/use-ui-config';
 
 export const SITES = [
   ['Barranquilla', 'bg-[#4F8BD0]'],
@@ -14,13 +15,13 @@ export const SITES = [
 type Site = (typeof SITES)[number][0];
 type Sort = 'total' | Site | 'name';
 const OTHER = 'bg-[#C7CCD4]';
-const TOP = 10;
 
 /** Investigadores (vinculados) por grupo y sede: resumen, orden, filtro por sede y barras apiladas. */
 export function TalentByGroup({ groups, tone }: { groups: Group[]; tone: (c: string | null) => string }) {
   const { t } = useTranslation('groups');
   const { number } = useLabels();
   const staffing = useGroupStaffing();
+  const top = useComponentConfig('groups.talent').limit!;
   const [hidden, setHidden] = useState<ReadonlySet<Site>>(new Set());
   const [sort, setSort] = useState<Sort>('total');
   const [all, setAll] = useState(false);
@@ -42,7 +43,7 @@ export function TalentByGroup({ groups, tone }: { groups: Group[]; tone: (c: str
         ? b.total - a.total
         : b.sites[siteIdx(sort)]! - a.sites[siteIdx(sort)]! || b.total - a.total,
   );
-  const visible = all ? rows : rows.slice(0, TOP);
+  const visible = all ? rows : rows.slice(0, top);
   const step = Math.max(1, Math.ceil(Math.max(1, ...rows.map((r) => r.total)) / 4));
   const max = step * 4;
 
@@ -242,7 +243,7 @@ export function TalentByGroup({ groups, tone }: { groups: Group[]; tone: (c: str
               </tbody>
             </table>
           </div>
-          {rows.length > TOP ? (
+          {rows.length > top ? (
             <button
               type="button"
               onClick={() => setAll(!all)}

@@ -13,6 +13,7 @@ import {
   type ProductFilters,
 } from '@/presentation/components/authors/ProductsTable';
 import { useDocumentMetadata } from '@/presentation/hooks/use-document-metadata';
+import { useComponentConfig } from '@/presentation/hooks/use-ui-config';
 import { GroupQueriesContext } from '@/presentation/hooks/use-groups';
 import { safeJson } from '@/shared/seo';
 import { NotFoundPage } from './NotFoundPage';
@@ -64,7 +65,10 @@ function GroupProfile({ group }: { group: GroupDetail }) {
   const q = useGroupQueries();
   const members = useQuery(q.members(group.id));
   const [params, setParams] = useSearchParams();
-  const tab = GROUP_TABS.find((x) => x === params.get('tab')) ?? 'perfil';
+  const membersVisible = useComponentConfig('group.members').visible;
+  const requested = GROUP_TABS.find((x) => x === params.get('tab')) ?? 'perfil';
+  // Con la pestaña de integrantes oculta, un enlace a ella cae en el perfil.
+  const tab = requested === 'integrantes' && !membersVisible ? 'perfil' : requested;
   const setTab = (next: GroupTab) => setParams(next === 'perfil' ? {} : { tab: next }, { replace: true });
 
   const { published, profiles, productionReady, products } = useGroupProduction(members);
@@ -98,7 +102,16 @@ function GroupProfile({ group }: { group: GroupDetail }) {
           onSelect={setTab}
           tabs={[
             { id: 'perfil', label: t('detail.tabProfile'), icon: 'analytics' },
-            { id: 'integrantes', label: t('detail.tabMembers'), icon: 'group', badge: members.data?.length },
+            ...(membersVisible
+              ? [
+                  {
+                    id: 'integrantes' as const,
+                    label: t('detail.tabMembers'),
+                    icon: 'group',
+                    badge: members.data?.length,
+                  },
+                ]
+              : []),
             {
               id: 'produccion',
               label: t('detail.tabProduction'),
@@ -121,18 +134,20 @@ function GroupProfile({ group }: { group: GroupDetail }) {
         </div>
 
         {/* Integrantes */}
-        <div
-          id="panel-integrantes"
-          role="tabpanel"
-          aria-labelledby="tab-integrantes"
-          hidden={tab !== 'integrantes'}
-        >
-          {members.isError ? (
-            <ErrorState error={members.error} onRetry={() => members.refetch()} />
-          ) : (
-            <GroupMembers members={members.data} leader={group.leader} />
-          )}
-        </div>
+        {membersVisible && (
+          <div
+            id="panel-integrantes"
+            role="tabpanel"
+            aria-labelledby="tab-integrantes"
+            hidden={tab !== 'integrantes'}
+          >
+            {members.isError ? (
+              <ErrorState error={members.error} onRetry={() => members.refetch()} />
+            ) : (
+              <GroupMembers members={members.data} leader={group.leader} />
+            )}
+          </div>
+        )}
 
         {/* Producción científica */}
         <div

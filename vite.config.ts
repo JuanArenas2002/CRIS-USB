@@ -11,6 +11,7 @@ function publicApi(env: Record<string, string>, basePath: string): Plugin {
     metrikUrl: env.CRIS_METRIK_URL || undefined,
     collabUrl: env.CRIS_COLLAB_URL || undefined,
     orcidUrl: env.CRIS_ORCID_URL || undefined,
+    newsApiUrl: env.CRIS_NEWS_API_URL || undefined,
     adminToken: env.CRIS_ADMIN_TOKEN || undefined,
     ...storeOptionsFromEnv(env),
   });

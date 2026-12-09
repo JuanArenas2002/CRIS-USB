@@ -8,10 +8,10 @@ import { Icon } from '@/presentation/components/ui/Icon';
 import { useLabels } from '@/presentation/hooks/use-labels';
 import { usePublications } from '@/presentation/hooks/use-publications';
 import type { ResearchIndicatorMap } from '@/presentation/hooks/use-research-indicators';
+import { useComponentConfig } from '@/presentation/hooks/use-ui-config';
 
 /** Consulta de la portada; el prerender la precarga con estos mismos filtros. */
 export const HOME_RECENT_FILTERS: PublicationFilters = { search: '', sort: 'recent', page: 1 };
-const SHOWN = 4;
 
 const external = (p: ListedPublication) => (p.doi ? `https://doi.org/${p.doi}` : null);
 
@@ -100,6 +100,7 @@ function PublicationRow({ publication }: { publication: ListedPublication }) {
 function RecentPublications() {
   const { t } = useTranslation(['home', 'common']);
   const { data, isError, error, refetch } = usePublications(HOME_RECENT_FILTERS);
+  const shown = useComponentConfig('home.recent').limit!;
   if (!data)
     return isError ? (
       <ErrorState error={error} onRetry={() => void refetch()} />
@@ -113,7 +114,7 @@ function RecentPublications() {
         <div className="h-96 animate-pulse rounded-2xl bg-surface-cream-alt motion-reduce:animate-none md:col-span-5" />
       </div>
     );
-  const [lead, ...rest] = data.items.slice(0, SHOWN);
+  const [lead, ...rest] = data.items.slice(0, shown);
   if (!lead) return <EmptyState title={t('recent.emptyTitle')}>{t('recent.emptyBody')}</EmptyState>;
   return (
     <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
@@ -127,35 +128,43 @@ function RecentPublications() {
   );
 }
 
+/** «Producción científica» (home.recent) y «Explora la investigación» (home.areas): se ocultan por separado y,
+ * si queda solo uno, ocupa todo el ancho. */
 export function HomeRecent({ indicators }: { indicators: ResearchIndicatorMap }) {
   const { t } = useTranslation('home');
+  const recent = useComponentConfig('home.recent').visible;
+  const areasConfig = useComponentConfig('home.areas');
+  const areas = areasConfig.visible && areasConfig.items.length > 0;
+  if (!recent && !areas) return null;
   return (
-    <section aria-labelledby="recent-title" className="w-full py-16">
+    <section aria-labelledby={recent ? 'recent-title' : 'areas-title'} className="w-full py-16">
       <div className="container-page grid grid-cols-1 gap-10 lg:grid-cols-12">
-        <div className="flex min-w-0 flex-col gap-6 lg:col-span-8">
-          <div className="flex items-end justify-between gap-4 border-b border-surface-container pb-3">
-            <div>
-              <p className="inline-flex items-center gap-2 text-label-md font-bold tracking-wider text-primary-container uppercase">
-                <span aria-hidden="true" className="h-2 w-2 rounded-full bg-secondary" />
-                {t('recent.eyebrow')}
-              </p>
-              <h2
-                id="recent-title"
-                className="mt-1 text-headline-lg-mobile font-bold tracking-tight text-on-surface md:text-headline-lg"
+        {recent && (
+          <div className={`flex min-w-0 flex-col gap-6 ${areas ? 'lg:col-span-8' : 'lg:col-span-12'}`}>
+            <div className="flex items-end justify-between gap-4 border-b border-surface-container pb-3">
+              <div>
+                <p className="inline-flex items-center gap-2 text-label-md font-bold tracking-wider text-primary-container uppercase">
+                  <span aria-hidden="true" className="h-2 w-2 rounded-full bg-secondary" />
+                  {t('recent.eyebrow')}
+                </p>
+                <h2
+                  id="recent-title"
+                  className="mt-1 text-headline-lg-mobile font-bold tracking-tight text-on-surface md:text-headline-lg"
+                >
+                  {t('recent.title')}
+                </h2>
+              </div>
+              <Link
+                to="/productos?orden=recent"
+                className="inline-flex min-h-11 shrink-0 items-center gap-1 text-label-md font-bold text-primary-container hover:underline"
               >
-                {t('recent.title')}
-              </h2>
+                {t('recent.all')} <Icon name="arrow_forward" className="text-[18px]" />
+              </Link>
             </div>
-            <Link
-              to="/productos?orden=recent"
-              className="inline-flex min-h-11 shrink-0 items-center gap-1 text-label-md font-bold text-primary-container hover:underline"
-            >
-              {t('recent.all')} <Icon name="arrow_forward" className="text-[18px]" />
-            </Link>
+            <RecentPublications />
           </div>
-          <RecentPublications />
-        </div>
-        <ModuleAccess indicators={indicators} />
+        )}
+        {areas && <ModuleAccess indicators={indicators} wide={!recent} />}
       </div>
     </section>
   );

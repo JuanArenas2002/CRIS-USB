@@ -8,7 +8,11 @@ import { medalFor } from '@/presentation/components/authors/AuthorCard';
 import { centerPath } from '@/presentation/components/centers/CenterCard';
 import { Icon } from '@/presentation/components/ui/Icon';
 import { useLabels } from '@/presentation/hooks/use-labels';
+import { useShown } from '@/presentation/hooks/use-ui-config';
 import { card, eyebrow } from './styles';
+
+/** Columnas desde sm según los datos visibles (clases estáticas para Tailwind). */
+const FACT_COLS = ['sm:grid-cols-1', 'sm:grid-cols-2', 'sm:grid-cols-3'];
 
 interface Props {
   author: AuthorProfile;
@@ -23,6 +27,8 @@ export function ProfileHero({ author, name, groups, centers, hasAside }: Props) 
   const { t } = useTranslation(['authors', 'common']);
   const labels = useLabels();
   const cat = categoryOf(author.category);
+  const show = useShown('author.hero');
+  const facts = ['degree', 'mainGroup', 'category'].filter(show).length;
   return (
     <section
       className={`${card} relative overflow-hidden p-4 md:p-6 ${hasAside ? 'xl:col-span-9' : 'xl:col-span-12'}`}
@@ -39,31 +45,41 @@ export function ProfileHero({ author, name, groups, centers, hasAside }: Props) 
             <h1 className="text-headline-lg-mobile font-bold tracking-tight text-primary-container md:text-headline-lg">
               {name}
             </h1>
-            <CenterMedal ranking={author.ranking} />
+            {show('centerMedal') && <CenterMedal ranking={author.ranking} />}
           </div>
 
-          <dl className="grid grid-cols-1 gap-4 rounded-xl bg-surface-cream-alt/60 p-4 sm:grid-cols-3">
-            <Fact
-              icon="school"
-              label={t('profile.degree')}
-              value={author.degree ? labels.domain(author.degree) : '—'}
-            />
-            <Fact
-              icon="apartment"
-              label={t('profile.mainGroup')}
-              value={author.mainGroup?.name ?? '—'}
-              hint={author.mainGroup?.code}
-            />
-            <Fact
-              icon="workspace_premium"
-              label={t('mincienciasCategory')}
-              value={cat ? `${labels.category(cat.id)} (${cat.code})` : t('profile.noCategory')}
-            />
-          </dl>
+          {facts > 0 && (
+            <dl
+              className={`grid grid-cols-1 gap-4 rounded-xl bg-surface-cream-alt/60 p-4 ${FACT_COLS[facts - 1]}`}
+            >
+              {show('degree') && (
+                <Fact
+                  icon="school"
+                  label={t('profile.degree')}
+                  value={author.degree ? labels.domain(author.degree) : '—'}
+                />
+              )}
+              {show('mainGroup') && (
+                <Fact
+                  icon="apartment"
+                  label={t('profile.mainGroup')}
+                  value={author.mainGroup?.name ?? '—'}
+                  hint={author.mainGroup?.code}
+                />
+              )}
+              {show('category') && (
+                <Fact
+                  icon="workspace_premium"
+                  label={t('mincienciasCategory')}
+                  value={cat ? `${labels.category(cat.id)} (${cat.code})` : t('profile.noCategory')}
+                />
+              )}
+            </dl>
+          )}
 
-          {author.ranking ? <UsbIndex ranking={author.ranking} /> : null}
-          {groups.length ? <GroupChips groups={groups} /> : null}
-          {centers.length ? <CenterChips centers={centers} /> : null}
+          {author.ranking && show('usbIndex') ? <UsbIndex ranking={author.ranking} /> : null}
+          {groups.length && show('groups') ? <GroupChips groups={groups} /> : null}
+          {centers.length && show('centers') ? <CenterChips centers={centers} /> : null}
         </div>
       </div>
     </section>

@@ -12,6 +12,8 @@ import {
   type NewsPerson,
 } from '@/infrastructure/news/news-api';
 import { useOrcidProfile } from '@/presentation/hooks/use-orcid';
+import { useShown } from '@/presentation/hooks/use-ui-config';
+import { Configurable } from '@/presentation/components/ui/Configurable';
 import { ARTICLE_PROSE } from '@/presentation/components/news/article-prose';
 import { NewsShare } from '@/presentation/components/news/NewsShare';
 import { NewsBodyImage, NewsHeader } from '@/presentation/components/news/NewsHeader';
@@ -52,7 +54,9 @@ export function NewsPage() {
   const analytics = useConsent().prefs?.categories.analytics ?? false;
   useEffect(() => (newsId && analytics ? startReading(newsId) : undefined), [newsId, analytics]);
   const sections = useNewsSections();
-  const image = responsiveImage(news.data?.image_url, 1280);
+  const showHeader = useShown('news.header');
+  const showBody = useShown('news.body');
+  const image = showHeader('image') ? responsiveImage(news.data?.image_url, 1280) : null;
   const articleUrl = typeof window === 'undefined' ? `/noticias/${slug}` : window.location.href;
   const category = news.data ? sections.name(news.data.category_id) : undefined;
   const words = (news.data?.content ?? '')
@@ -121,7 +125,7 @@ export function NewsPage() {
   const headerImage = image ? { ...image, alt: n.image_caption ?? '', caption: n.image_caption } : null;
   // Categoría principal destacada; las demás, como etiquetas más discretas al lado.
   const extraCategories = (n.category_ids ?? []).filter((id) => id !== n.category_id);
-  const kicker = (
+  const kicker = showHeader('categories') && (
     <ul aria-label={t('newsPage.categories')} className="flex flex-wrap items-center gap-2">
       <li>
         <Link
@@ -145,22 +149,25 @@ export function NewsPage() {
       )}
     </ul>
   );
-  const meta = (
+  const published = showHeader('date') ? n.published_at : null;
+  const meta = (showHeader('publisher') || published || showHeader('readingTime')) && (
     <>
-      <p className="font-bold text-on-primary">{t('newsPage.publisher')}</p>
-      {n.published_at && (
+      {showHeader('publisher') && <p className="font-bold text-on-primary">{t('newsPage.publisher')}</p>}
+      {published && (
         <p>
-          <time dateTime={n.published_at}>
+          <time dateTime={published}>
             {t('newsPage.published', {
-              date: new Date(n.published_at).toLocaleDateString(i18n.language, { dateStyle: 'long' }),
+              date: new Date(published).toLocaleDateString(i18n.language, { dateStyle: 'long' }),
             })}
           </time>
         </p>
       )}
-      <p className="inline-flex items-center gap-1">
-        <Icon name="schedule" className="text-[18px]" />
-        {t('newsPage.readingTime', { count: Math.max(1, Math.round(words / 200)) })}
-      </p>
+      {showHeader('readingTime') && (
+        <p className="inline-flex items-center gap-1">
+          <Icon name="schedule" className="text-[18px]" />
+          {t('newsPage.readingTime', { count: Math.max(1, Math.round(words / 200)) })}
+        </p>
+      )}
     </>
   );
   return (
@@ -173,7 +180,7 @@ export function NewsPage() {
           crumbs={crumbs}
           kicker={kicker}
           title={n.title}
-          summary={n.summary}
+          summary={showHeader('summary') ? n.summary : null}
           meta={meta}
           image={headerImage}
         />
@@ -187,8 +194,8 @@ export function NewsPage() {
                 // Las imágenes del contenido (/media/...) se cargan por el proxy del backend de noticias.
                 dangerouslySetInnerHTML={{ __html: articleHtml(n.content) }}
               />
-              <NewsMediaSections media={n.media ?? []} />
-              {n.tags.length > 0 && (
+              {showBody('media') && <NewsMediaSections media={n.media ?? []} />}
+              {showBody('tags') && n.tags.length > 0 && (
                 <section className="mt-10 border-t border-border-subtle pt-6" aria-label={t('newsPage.tags')}>
                   <h2 className="text-label-md font-bold tracking-wide text-on-surface uppercase">
                     {t('newsPage.tags')}
@@ -205,12 +212,18 @@ export function NewsPage() {
                   </ul>
                 </section>
               )}
-              <NewsPeople news={n} catalogs={sections.catalogs} />
-              <NewsShare title={n.title} url={articleUrl} newsId={n.id} />
+              <Configurable id="news.people">
+                <NewsPeople news={n} catalogs={sections.catalogs} />
+              </Configurable>
+              <Configurable id="news.share">
+                <NewsShare title={n.title} url={articleUrl} newsId={n.id} />
+              </Configurable>
             </div>
-            <div className={`${NEWS_PANEL} lg:sticky lg:top-24 lg:self-start`}>
-              <LatestNews excludeId={n.id} />
-            </div>
+            <Configurable id="news.latest">
+              <div className={`${NEWS_PANEL} lg:sticky lg:top-24 lg:self-start`}>
+                <LatestNews excludeId={n.id} />
+              </div>
+            </Configurable>
           </div>
         </div>
       </article>
@@ -277,6 +290,7 @@ function NewsPeople({ news, catalogs }: { news: News; catalogs?: Catalogs }) {
 
 function PersonCard({ person, role }: { person: NewsPerson; role: string | null }) {
   const { t } = useTranslation('home');
+  const show = useShown('news.people');
   const profile = useOrcidProfile(person.orcid);
   const current = profile.data ? currentAffiliation(profile.data) : null;
   return (
@@ -291,21 +305,25 @@ function PersonCard({ person, role }: { person: NewsPerson; role: string | null 
         <span className="block font-semibold text-on-surface">
           {profile.data?.displayName ?? person.orcid}
         </span>
-        {role && <span className="block text-label-sm font-semibold text-secondary">{role}</span>}
-        {current && (
+        {show('role') && role && (
+          <span className="block text-label-sm font-semibold text-secondary">{role}</span>
+        )}
+        {show('affiliation') && current && (
           <span className="block text-body-sm text-on-surface-variant">
             {[current.role, current.organization].filter(Boolean).join(' · ')}
           </span>
         )}
-        <a
-          href={orcidUrl(person.orcid)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-1 inline-flex text-label-sm font-semibold text-primary-container hover:underline"
-        >
-          {t('newsPage.orcidProfile')}{' '}
-          <span className="sr-only">: {profile.data?.displayName ?? person.orcid}</span>
-        </a>
+        {show('orcid') && (
+          <a
+            href={orcidUrl(person.orcid)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-1 inline-flex text-label-sm font-semibold text-primary-container hover:underline"
+          >
+            {t('newsPage.orcidProfile')}{' '}
+            <span className="sr-only">: {profile.data?.displayName ?? person.orcid}</span>
+          </a>
+        )}
       </span>
     </li>
   );

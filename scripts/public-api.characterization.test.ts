@@ -866,6 +866,7 @@ function storeIn(d: string) {
     rankingFile: path.join(d, 'ranking.json'),
     rankingHiddenFile: path.join(d, 'ranking-hidden.json'),
     publicationsFile: path.join(d, 'publications.json'),
+    uiConfigFile: path.join(d, 'ui-config.json'),
   };
 }
 

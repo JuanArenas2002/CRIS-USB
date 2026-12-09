@@ -1,24 +1,26 @@
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { authorSlug, categoryOf, displayName, initials, type Author } from '@/domain/authors/author';
 import { withBaseUrl } from '@/shared/base';
 import { useLabels } from '@/presentation/hooks/use-labels';
+import { useComponentConfig } from '@/presentation/hooks/use-ui-config';
 
 const th = 'px-4 py-3 font-semibold';
 const td = 'px-4 py-3 align-middle';
 
 const ALIGN = { left: 'text-left', center: 'text-center', right: 'text-right' } as const;
 // Etiqueta (clave i18n), descripción (directory.colHelp.*) y alineación de cada columna.
+// `key` = id de la columna en la configuración de UI ('authors.table').
 const COLUMNS = [
-  { label: 'directory.colResearcher', help: 'researcher', align: 'left' },
-  { label: 'directory.colGroup', help: 'group', align: 'left' },
-  { label: 'mincienciasCategory', help: 'category', align: 'center' },
-  { label: 'card.usbIndex', help: 'usb', align: 'right' },
-  { label: 'directory.colRank', help: 'rank', align: 'right' },
-  { label: 'card.publications', help: 'publications', align: 'right' },
-  { label: 'card.hIndexShort', help: 'hIndex', align: 'right' },
-  { label: 'card.products', help: 'products', align: 'right' },
+  { key: 'researcher', label: 'directory.colResearcher', help: 'researcher', align: 'left' },
+  { key: 'group', label: 'directory.colGroup', help: 'group', align: 'left' },
+  { key: 'category', label: 'mincienciasCategory', help: 'category', align: 'center' },
+  { key: 'usbIndex', label: 'card.usbIndex', help: 'usb', align: 'right' },
+  { key: 'rank', label: 'directory.colRank', help: 'rank', align: 'right' },
+  { key: 'publications', label: 'card.publications', help: 'publications', align: 'right' },
+  { key: 'hIndex', label: 'card.hIndexShort', help: 'hIndex', align: 'right' },
+  { key: 'products', label: 'card.products', help: 'products', align: 'right' },
 ] as const;
 
 /**
@@ -62,13 +64,16 @@ function ColumnHead({ label, help, align }: { label: string; help: string; align
 export function AuthorTable({ authors }: { authors: Author[] }) {
   const { t } = useTranslation('authors');
   const labels = useLabels();
+  // Columnas visibles y su orden según la configuración (sin config: todas, en el orden original).
+  const { items } = useComponentConfig('authors.table');
+  const columns = items.flatMap((k) => COLUMNS.filter((c) => c.key === k));
   const num = (v: number | null | undefined) => (v == null ? '—' : labels.number(v));
   return (
     <div className="overflow-x-auto rounded-2xl bg-surface-container-lowest shadow-sm ring-1 ring-border-subtle">
       <table className="w-full min-w-[760px] border-collapse text-left text-body-sm">
         <thead>
           <tr className="bg-surface-cream-alt text-label-sm tracking-wider text-on-surface-variant uppercase">
-            {COLUMNS.map(({ label, help, align }) => (
+            {columns.map(({ label, help, align }) => (
               <ColumnHead key={help} label={t(label)} help={t(`directory.colHelp.${help}`)} align={align} />
             ))}
           </tr>
@@ -76,9 +81,9 @@ export function AuthorTable({ authors }: { authors: Author[] }) {
         <tbody className="divide-y divide-surface-cream-alt">
           {authors.map((a) => {
             const name = displayName(a.name);
-            return (
-              <tr key={a.id} className="transition-colors hover:bg-surface-cream-alt/40">
-                <th scope="row" className={`${td} font-normal`}>
+            const cells: Record<(typeof COLUMNS)[number]['key'], ReactNode> = {
+              researcher: (
+                <th key="researcher" scope="row" className={`${td} font-normal`}>
                   <div className="flex items-center gap-3">
                     {a.photoUrl ? (
                       <img
@@ -109,19 +114,48 @@ export function AuthorTable({ authors }: { authors: Author[] }) {
                     </div>
                   </div>
                 </th>
-                <td className={`${td} max-w-64 text-on-surface-variant`}>
+              ),
+              group: (
+                <td key="group" className={`${td} max-w-64 text-on-surface-variant`}>
                   <span className="line-clamp-2" title={a.mainGroup?.name}>
                     {a.mainGroup?.name ?? '—'}
                   </span>
                 </td>
-                <td className={`${td} text-center font-semibold`}>{categoryOf(a.category)?.code ?? '—'}</td>
-                <td className={`${td} text-right font-bold text-primary tabular-nums`}>
+              ),
+              category: (
+                <td key="category" className={`${td} text-center font-semibold`}>
+                  {categoryOf(a.category)?.code ?? '—'}
+                </td>
+              ),
+              usbIndex: (
+                <td key="usbIndex" className={`${td} text-right font-bold text-primary tabular-nums`}>
                   {num(a.ranking?.index)}
                 </td>
-                <td className={`${td} text-right tabular-nums`}>{a.ranking ? `#${a.ranking.rank}` : '—'}</td>
-                <td className={`${td} text-right tabular-nums`}>{num(a.metrics?.scopusPublications)}</td>
-                <td className={`${td} text-right tabular-nums`}>{num(a.metrics?.hIndex)}</td>
-                <td className={`${td} text-right tabular-nums`}>{num(a.metrics?.products)}</td>
+              ),
+              rank: (
+                <td key="rank" className={`${td} text-right tabular-nums`}>
+                  {a.ranking ? `#${a.ranking.rank}` : '—'}
+                </td>
+              ),
+              publications: (
+                <td key="publications" className={`${td} text-right tabular-nums`}>
+                  {num(a.metrics?.scopusPublications)}
+                </td>
+              ),
+              hIndex: (
+                <td key="hIndex" className={`${td} text-right tabular-nums`}>
+                  {num(a.metrics?.hIndex)}
+                </td>
+              ),
+              products: (
+                <td key="products" className={`${td} text-right tabular-nums`}>
+                  {num(a.metrics?.products)}
+                </td>
+              ),
+            };
+            return (
+              <tr key={a.id} className="transition-colors hover:bg-surface-cream-alt/40">
+                {columns.map((c) => cells[c.key])}
               </tr>
             );
           })}

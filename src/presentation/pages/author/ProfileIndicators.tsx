@@ -3,9 +3,11 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TYPOLOGIES, toProducts, type AuthorMetrics, type TypologyId } from '@/domain/authors/author';
 import { ProductionByYear } from '@/presentation/components/authors/ProductionByYear';
+import { Configurable } from '@/presentation/components/ui/Configurable';
 import { Icon } from '@/presentation/components/ui/Icon';
 import { TypologyCard } from '@/presentation/components/ui/TypologyCard';
 import { useLabels } from '@/presentation/hooks/use-labels';
+import { useComponentConfig } from '@/presentation/hooks/use-ui-config';
 import { card, eyebrow } from './styles';
 
 type Products = ReturnType<typeof toProducts>;
@@ -18,32 +20,58 @@ interface Props {
 }
 
 export function ProfileIndicators({ metrics, products, citations, onExploreTypology }: Props) {
+  // «Ocultar» quita solo los KPIs; tipologías (author.typologies) y producción por año (author.byYear) tienen su propio id.
+  const { visible, items } = useComponentConfig('author.indicators');
+  const kpis = visible && ['hIndex', 'publications', 'citations'].some((k) => items.includes(k));
   return (
     <div className="flex flex-col gap-gutter">
-      <div className="flex flex-col gap-gutter">
+      {visible && (!metrics || kpis) && (
         <div className="flex flex-col gap-gutter">
-          {metrics ? <Indicators metrics={metrics} citations={citations} /> : <NoIndicators />}
+          <div className="flex flex-col gap-gutter">
+            {metrics ? (
+              <Indicators metrics={metrics} citations={citations} show={(k) => items.includes(k)} />
+            ) : (
+              <NoIndicators />
+            )}
+          </div>
         </div>
-      </div>
-      {metrics ? <ProductionBreakdown products={products} onExploreTypology={onExploreTypology} /> : null}
+      )}
+      {metrics ? (
+        <ProductionBreakdown products={products} onExploreTypology={onExploreTypology} />
+      ) : null}
     </div>
   );
 }
 
-function Indicators({ metrics, citations }: { metrics: AuthorMetrics; citations: number }) {
+const KPI_COLS = ['sm:grid-cols-1', 'sm:grid-cols-2', 'sm:grid-cols-3'];
+
+function Indicators({
+  metrics,
+  citations,
+  show,
+}: {
+  metrics: AuthorMetrics;
+  citations: number;
+  show: (key: string) => boolean;
+}) {
   const { t } = useTranslation(['authors', 'common']);
+  const count = ['hIndex', 'publications', 'citations'].filter(show).length;
   return (
     <>
       <SectionTitle icon="insights">{t('profile.indicatorsTitle')}</SectionTitle>
-      <div className="grid gap-gutter sm:grid-cols-3">
-        <Kpi label={t('profile.hIndex')} value={metrics.hIndex ?? '—'} icon="show_chart" />
-        <Kpi
-          label={t('profile.indexed')}
-          value={metrics.scopusPublications}
-          unit={t('profile.articles', { count: metrics.scopusPublications })}
-          icon="article"
-        />
-        <Kpi label={t('profile.citations')} value={citations} icon="auto_graph" />
+      <div className={`grid gap-gutter ${KPI_COLS[count - 1]}`}>
+        {show('hIndex') && (
+          <Kpi label={t('profile.hIndex')} value={metrics.hIndex ?? '—'} icon="show_chart" />
+        )}
+        {show('publications') && (
+          <Kpi
+            label={t('profile.indexed')}
+            value={metrics.scopusPublications}
+            unit={t('profile.articles', { count: metrics.scopusPublications })}
+            icon="article"
+          />
+        )}
+        {show('citations') && <Kpi label={t('profile.citations')} value={citations} icon="auto_graph" />}
       </div>
     </>
   );
@@ -59,6 +87,13 @@ function NoIndicators() {
   );
 }
 
+const TYPOLOGY_COLS: Record<number, string> = {
+  1: 'grid-cols-1',
+  2: 'grid-cols-1 sm:grid-cols-2',
+  3: 'grid-cols-1 sm:grid-cols-3',
+  4: 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-4',
+};
+
 function ProductionBreakdown({
   products,
   onExploreTypology,
@@ -67,31 +102,44 @@ function ProductionBreakdown({
   onExploreTypology: (typology: TypologyId) => void;
 }) {
   const { t } = useTranslation(['authors', 'common']);
+  const { visible, items } = useComponentConfig('author.typologies');
+  const cards = TYPOLOGIES.filter((typology) => items.includes(typology.id.toLowerCase()));
+  const showTotal = items.includes('total');
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-2 pt-2">
-        <div>
-          <h2 className="text-headline-sm font-semibold text-primary-container">
-            {t('profile.byTypologyTitle')}
-          </h2>
-          <p className="text-body-sm text-neutral-muted">{t('profile.byTypologyLead')}</p>
-        </div>
-        <span className="rounded-full bg-primary-container px-3 py-1 text-label-md font-semibold text-on-primary">
-          {t('profile.totalProducts', { count: products.length })}
-        </span>
-      </div>
-      <div className="grid grid-cols-1 gap-gutter sm:grid-cols-2 xl:grid-cols-4">
-        {TYPOLOGIES.map((typology) => (
-          <TypologyCard
-            key={typology.id}
-            typology={typology.id}
-            count={products.filter((p) => p.typology === typology.id).length}
-            total={products.length}
-            onExplore={() => onExploreTypology(typology.id)}
-          />
-        ))}
-      </div>
-      <ProductionByYear products={products} />
+      {visible && (showTotal || cards.length > 0) && (
+        <>
+          <div className="flex flex-wrap items-end justify-between gap-2 pt-2">
+            <div>
+              <h2 className="text-headline-sm font-semibold text-primary-container">
+                {t('profile.byTypologyTitle')}
+              </h2>
+              <p className="text-body-sm text-neutral-muted">{t('profile.byTypologyLead')}</p>
+            </div>
+            {showTotal && (
+              <span className="rounded-full bg-primary-container px-3 py-1 text-label-md font-semibold text-on-primary">
+                {t('profile.totalProducts', { count: products.length })}
+              </span>
+            )}
+          </div>
+          {cards.length > 0 && (
+            <div className={`grid gap-gutter ${TYPOLOGY_COLS[cards.length]}`}>
+              {cards.map((typology) => (
+                <TypologyCard
+                  key={typology.id}
+                  typology={typology.id}
+                  count={products.filter((p) => p.typology === typology.id).length}
+                  total={products.length}
+                  onExplore={() => onExploreTypology(typology.id)}
+                />
+              ))}
+            </div>
+          )}
+        </>
+      )}
+      <Configurable id="author.byYear">
+        <ProductionByYear products={products} />
+      </Configurable>
     </>
   );
 }

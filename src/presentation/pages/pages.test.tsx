@@ -179,11 +179,11 @@ test('relacionamiento: mapa por país y año; al elegir un país se ven sus publ
   expect(
     await panel.findByText('Sporting Mind: The Interplay of Physical Activity and Psychological Health'),
   ).toBeInTheDocument();
-  // Las citas van en su propia columna; bajo el tipo, solo los aliados.
-  expect(panel.getByText('con Universidad Europea de Madrid')).toBeInTheDocument();
+  // Misma tabla de /productos con las columnas disponibles, ordenada por impacto.
+  expect(panel.getByText(/Ordenadas por impacto/)).toBeInTheDocument();
   expect(panel.getByRole('columnheader', { name: 'Citas' })).toBeInTheDocument();
   expect(panel.getByText('307')).toBeInTheDocument();
-  expect(panel.getByRole('link', { name: /DOI/ })).toHaveAttribute(
+  expect(panel.getByRole('link', { name: /^Ver/ })).toHaveAttribute(
     'href',
     'https://doi.org/10.3390/sports12010037',
   );
@@ -597,7 +597,7 @@ test('centro: lista sus proyectos (cruce por nombre del centro, sin tildes ni ma
     makeProject({ id: 4, title: 'Proyecto de otro centro', centers: ['Otro centro'] }),
   ]);
   renderApp('/centros/1-nombre-viejo', fakeRepo(), fakeGroupRepo(), fakeCenterRepo(), undefined, repo);
-  const section = await screen.findByRole('region', { name: 'Proyectos Top Seleccionados' });
+  const section = await screen.findByRole('region', { name: 'Proyectos destacados Seleccionados' });
   expect(
     await within(section).findByRole('link', { name: /Programa de fortalecimiento/ }),
   ).toBeInTheDocument();
@@ -722,7 +722,7 @@ test('portada: las seis áreas enlazan a sus rutas y muestran cifras reales', as
       .getAllByRole('term')
       .map((d) => d.firstChild?.textContent),
   ).toEqual([
-    'Proyectos Top Seleccionados',
+    'Proyectos destacados Seleccionados',
     'Grupos de investigación',
     'Publicaciones científicas',
     'Países con coautoría',

@@ -28,6 +28,8 @@ import { cached, cachedByKey } from './cache.ts';
 export const DEFAULT_METRIK_URL = 'https://metrik.unisimon.edu.co/back/api';
 /** API de colaboración (relacionamiento). Sin `/api` al final. */
 export const DEFAULT_COLLAB_URL = 'https://metrik.unisimon.edu.co/etl';
+/** Backend de noticias (FastAPI): su IAM autentica el portal administrativo. */
+export const DEFAULT_NEWS_API_URL = 'http://localhost:8005';
 
 export type PublicApiOptions = {
   metrikUrl?: string;
@@ -35,6 +37,8 @@ export type PublicApiOptions = {
   collabUrl?: string;
   /** API pública de ORCID (perfiles de las personas asociadas a noticias). */
   orcidUrl?: string;
+  /** Backend de noticias (CRIS_NEWS_API_URL): quién es el usuario y qué permisos `portal.*` tiene. */
+  newsApiUrl?: string;
   adminToken?: string;
   onVercel?: boolean;
   /** gzip propio del JSON: solo en el servidor propio (Vercel y Vite ya tienen su capa delante). */
@@ -45,6 +49,7 @@ export function createApiContext({
   metrikUrl = DEFAULT_METRIK_URL,
   collabUrl = DEFAULT_COLLAB_URL,
   orcidUrl = DEFAULT_ORCID_URL,
+  newsApiUrl = DEFAULT_NEWS_API_URL,
   adminToken,
   compress = false,
   ...storage
@@ -60,6 +65,7 @@ export function createApiContext({
     rankingHidden,
     rankingTiers,
     publications: publicationStore,
+    uiConfig,
   } = createStores(storage);
 
   // Perfiles ORCID: uno cacheado por persona (10 min, con respaldo si ORCID falla).
@@ -67,21 +73,28 @@ export function createApiContext({
   const orcidProfile = cachedByKey<string, OrcidProfile | null>(
     (orcid) => fetchOrcidProfile(orcid, orcidUrl),
     500,
+    'orcid:profile',
   );
   // Búsquedas por nombre en ORCID: cacheadas por término (tope de 200).
-  const orcidSearch = cachedByKey<string, OrcidSearchHit[]>((term) => searchOrcid(term, orcidUrl), 200);
+  const orcidSearch = cachedByKey<string, OrcidSearchHit[]>(
+    (term) => searchOrcid(term, orcidUrl),
+    200,
+    'orcid:search',
+  );
 
-  const metrikGroups = cached<GroupDetail[]>(() => fetchPublicGroups(`${base}/group`));
-  const metrikCenters = cached<CenterDetail[]>(() => fetchPublicCenters(base));
-  const metrikProjects = cached(() => fetchPublicProjects(base));
+  const metrikGroups = cached<GroupDetail[]>(() => fetchPublicGroups(`${base}/group`), 'metrik:groups');
+  const metrikCenters = cached<CenterDetail[]>(() => fetchPublicCenters(base), 'metrik:centers');
+  const metrikProjects = cached(() => fetchPublicProjects(base), 'metrik:projects');
   // Fotos fuera de la caché, como los logos: lo que sube el admin se ve al instante.
   // Relacionamiento: un mapa por año (y uno con todos), cacheado 10 min como lo demás.
   const collabBase = collabUrl.replace(/\/+$/, '');
-  const collaborationByYear = cachedByKey<number, Awaited<ReturnType<typeof fetchCollaborationMap>>>((key) =>
-    fetchCollaborationMap(collabBase, key || null),
+  const collaborationByYear = cachedByKey<number, Awaited<ReturnType<typeof fetchCollaborationMap>>>(
+    (key) => fetchCollaborationMap(collabBase, key || null),
+    undefined,
+    'collab:countries',
   );
   const collaboration = (year: number | null) => collaborationByYear(year ?? 0);
-  const institutionByYear = cached(() => fetchInstitutionByYear(collabBase));
+  const institutionByYear = cached(() => fetchInstitutionByYear(collabBase), 'collab:institutions');
   const countryPubs = new Map<string, () => ReturnType<typeof fetchCountryPublications>>();
   /** Publicaciones con un país (ISO3 → nombre Scopus del mapa del mismo año); null si no está. */
   const publicationsWith = async (iso3: string, year: number | null) => {
@@ -91,7 +104,10 @@ export function createApiContext({
     if (!countryPubs.has(key))
       countryPubs.set(
         key,
-        cached(() => fetchCountryPublications(collabBase, country.country, year)),
+        cached(
+          () => fetchCountryPublications(collabBase, country.country, year),
+          'collab:country-publications',
+        ),
       );
     return countryPubs.get(key)!();
   };
@@ -114,14 +130,16 @@ export function createApiContext({
   // admin se ve al instante.
   const groups = metrikGroups;
   // Filas crudas por grupo (con datos personales): nunca salen; /api/groups/staffing solo da conteos.
-  const staffRows = cached(async () =>
-    mapLimit(
-      (await groups()).filter((g) => g.active),
-      6,
-      async (g) => [g.id, await getData(`${base}/investigator/group/${g.id}`)] as const,
-    ),
+  const staffRows = cached(
+    async () =>
+      mapLimit(
+        (await groups()).filter((g) => g.active),
+        6,
+        async (g) => [g.id, await getData(`${base}/investigator/group/${g.id}`)] as const,
+      ),
+    'metrik:staffing',
   );
-  const directory = cached(() => fetchInvestigators(base));
+  const directory = cached(() => fetchInvestigators(base), 'metrik:investigators');
   const photoUrls = async () => {
     const v = await photos.versions();
     return <T extends Author>(a: T): T => {
@@ -130,9 +148,21 @@ export function createApiContext({
     };
   };
 
-  const groupsOf = cachedByKey<number, GroupRef[]>((id) => fetchInvestigatorGroups(base, id));
-  const centersOf = cachedByKey<number, CenterRef[]>((id) => fetchInvestigatorCenters(base, id));
-  const groupMembers = cachedByKey<number, Author[]>((groupId) => fetchGroupMembers(base, groupId));
+  const groupsOf = cachedByKey<number, GroupRef[]>(
+    (id) => fetchInvestigatorGroups(base, id),
+    undefined,
+    'metrik:investigator-groups',
+  );
+  const centersOf = cachedByKey<number, CenterRef[]>(
+    (id) => fetchInvestigatorCenters(base, id),
+    undefined,
+    'metrik:investigator-centers',
+  );
+  const groupMembers = cachedByKey<number, Author[]>(
+    (groupId) => fetchGroupMembers(base, groupId),
+    undefined,
+    'metrik:group-members',
+  );
 
   // Publicados según el ranking Unisimón (o los seleccionados, sin ranking); cada uno con sus centros
   // (tarjeta y perfil) y el logo del portal. El ranking no pasa por la caché: un Excel nuevo se ve
@@ -197,6 +227,7 @@ export function createApiContext({
     // Configuración
     base,
     adminToken,
+    newsApiUrl: newsApiUrl.replace(/\/+$/, ''),
     compress,
     // Almacenes
     photos,
@@ -208,6 +239,7 @@ export function createApiContext({
     rankingHidden,
     rankingTiers,
     publicationStore,
+    uiConfig,
     // Datos de Metri-K, ORCID y colaboración (con caché)
     orcidProfile,
     orcidSearch,

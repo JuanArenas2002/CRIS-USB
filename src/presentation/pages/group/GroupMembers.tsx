@@ -1,11 +1,12 @@
 import { withBaseUrl } from '@/shared/base';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { authorSlug, categoryOf, displayName, externalProfiles, initials } from '@/domain/authors/author';
 import type { GroupDetail, GroupMember } from '@/domain/groups/group';
 import { Icon } from '@/presentation/components/ui/Icon';
 import { useLabels } from '@/presentation/hooks/use-labels';
+import { useShown } from '@/presentation/hooks/use-ui-config';
 import { filterMembers, isGroupLeader, sortMembers } from './group-model';
 import { card } from './styles';
 
@@ -14,10 +15,11 @@ interface Props {
   leader: GroupDetail['leader'];
 }
 
-/** Integrantes del grupo: el líder primero, por categoría después, con búsqueda por nombre o categoría. */
+/** Integrantes del grupo: el líder, luego quienes tienen perfil Unisimón, por categoría; con búsqueda por nombre o categoría. */
 export function GroupMembers({ members, leader }: Props) {
   const { t, i18n } = useTranslation(['groups', 'common', 'authors']);
   const labels = useLabels();
+  const show = useShown('group.members');
   const [term, setTerm] = useState('');
   if (!members)
     return (
@@ -56,7 +58,7 @@ export function GroupMembers({ members, leader }: Props) {
       {visible.length ? (
         <ul className="grid grid-cols-1 gap-gutter md:grid-cols-2 xl:grid-cols-3">
           {visible.map((m) => (
-            <MemberCard key={m.id} member={m} leader={isGroupLeader(m, leader)} />
+            <MemberCard key={m.id} member={m} leader={isGroupLeader(m, leader)} show={show} />
           ))}
         </ul>
       ) : (
@@ -66,13 +68,48 @@ export function GroupMembers({ members, leader }: Props) {
   );
 }
 
-function MemberCard({ member: m, leader }: { member: GroupMember; leader: boolean }) {
+function MemberCard({
+  member: m,
+  leader,
+  show,
+}: {
+  member: GroupMember;
+  leader: boolean;
+  show: (key: string) => boolean;
+}) {
   const name = displayName(m.name);
   const cat = categoryOf(m.category);
   const profiles = externalProfiles(m);
   const cvlac = profiles.find((p) => p.label === 'CvLAC');
   const { t } = useTranslation(['groups', 'common', 'authors']);
   const labels = useLabels();
+  const stats = [
+    m.metrics
+      ? show('metrics') && (
+          <>
+            <span>
+              <strong className="font-bold text-primary">{m.metrics.scopusPublications}</strong>{' '}
+              {t('members.pubs')}
+            </span>
+            <span className="text-neutral-muted">|</span>
+            <span>
+              {t('members.hIndex')}{' '}
+              <strong className="font-bold text-secondary">{m.metrics.hIndex ?? '—'}</strong>
+            </span>
+          </>
+        )
+      : show('category') && (
+          <span>
+            {t('members.category')} <strong className="font-bold text-primary">{cat?.code ?? '—'}</strong>
+          </span>
+        ),
+    !m.metrics && show('profiles') && (
+      <span>
+        {t('members.profiles')} <strong className="font-bold text-secondary">{profiles.length}</strong>
+      </span>
+    ),
+    show('affiliation') && <span>Unisimón</span>,
+  ].filter(Boolean);
   return (
     <li className="flex flex-col justify-between rounded-xl bg-canvas-cream p-5 transition-all hover:shadow-md">
       <div>
@@ -96,39 +133,23 @@ function MemberCard({ member: m, leader }: { member: GroupMember; leader: boolea
               {leader ? t('members.leader') : cat ? labels.researcher(cat.id) : t('members.member')}
             </span>
             <h3 className="mt-1 text-headline-sm leading-snug font-semibold text-primary">{name}</h3>
-            {m.degree ? <p className="text-[12px] text-neutral-muted">{labels.domain(m.degree)}</p> : null}
+            {show('degree') && m.degree ? (
+              <p className="text-[12px] text-neutral-muted">{labels.domain(m.degree)}</p>
+            ) : null}
           </div>
         </div>
-        <div className="mt-3 flex items-center gap-3 rounded-lg bg-surface-container-lowest p-2 text-[12px]">
-          {m.metrics ? (
-            <>
-              <span>
-                <strong className="font-bold text-primary">{m.metrics.scopusPublications}</strong>{' '}
-                {t('members.pubs')}
-              </span>
-              <span className="text-neutral-muted">|</span>
-              <span>
-                {t('members.hIndex')}{' '}
-                <strong className="font-bold text-secondary">{m.metrics.hIndex ?? '—'}</strong>
-              </span>
-            </>
-          ) : (
-            <>
-              <span>
-                {t('members.category')} <strong className="font-bold text-primary">{cat?.code ?? '—'}</strong>
-              </span>
-              <span className="text-neutral-muted">|</span>
-              <span>
-                {t('members.profiles')}{' '}
-                <strong className="font-bold text-secondary">{profiles.length}</strong>
-              </span>
-            </>
-          )}
-          <span className="text-neutral-muted">|</span>
-          <span>Unisimón</span>
-        </div>
+        {stats.length ? (
+          <div className="mt-3 flex items-center gap-3 rounded-lg bg-surface-container-lowest p-2 text-[12px]">
+            {stats.map((node, i) => (
+              <Fragment key={i}>
+                {i ? <span className="text-neutral-muted">|</span> : null}
+                {node}
+              </Fragment>
+            ))}
+          </div>
+        ) : null}
       </div>
-      {m.profilePublished ? (
+      {!show('profileLink') ? null : m.profilePublished ? (
         <Link
           to={`/investigadores/${authorSlug(m)}`}
           className="mt-4 inline-flex h-9 w-full items-center justify-center rounded-lg bg-primary text-label-sm font-semibold text-on-primary transition-colors hover:bg-secondary"

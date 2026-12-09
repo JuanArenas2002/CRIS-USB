@@ -2,17 +2,28 @@ import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { HOME_AREAS_ID } from '@/presentation/components/home/HomeHero';
 import { BrandIcon, MODULE_MARKER } from '@/presentation/components/ui/BrandIcon';
+import { useShown } from '@/presentation/hooks/use-ui-config';
 import type { ResearchIndicatorMap } from '@/presentation/hooks/use-research-indicators';
 import { NAV_ITEMS } from '@/shared/navigation';
 
 /** Las seis áreas del portal, con la cifra de cada módulo. Su estado se ve en los indicadores. */
-export function ModuleAccess({ indicators }: { indicators: ResearchIndicatorMap }) {
+/** wide: ocupa toda la fila (cuando «Producción científica» está oculta) y reparte las áreas en columnas. */
+export function ModuleAccess({
+  indicators,
+  wide = false,
+}: {
+  indicators: ResearchIndicatorMap;
+  wide?: boolean;
+}) {
   const { t } = useTranslation(['home', 'common']);
+  const show = useShown('home.areas');
+  const items = NAV_ITEMS.filter((item) => show(item.key));
+  if (!items.length) return null;
   return (
     <aside
       id={HOME_AREAS_ID}
       aria-labelledby="areas-title"
-      className="scroll-mt-24 rounded-2xl border border-border-subtle bg-surface-container-lowest p-6 shadow-sm sm:p-7 lg:col-span-4"
+      className={`scroll-mt-24 rounded-2xl border border-border-subtle bg-surface-container-lowest p-6 shadow-sm sm:p-7 ${wide ? 'lg:col-span-12' : 'lg:col-span-4'}`}
     >
       <h2
         id="areas-title"
@@ -20,8 +31,8 @@ export function ModuleAccess({ indicators }: { indicators: ResearchIndicatorMap 
       >
         {t('areas.title')}
       </h2>
-      <ul className="flex flex-col gap-1">
-        {NAV_ITEMS.map((item) => {
+      <ul className={wide ? 'grid gap-1 sm:grid-cols-2 lg:grid-cols-3' : 'flex flex-col gap-1'}>
+        {items.map((item) => {
           const indicator = indicators[item.key];
           return (
             <li key={item.key}>

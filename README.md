@@ -102,3 +102,7 @@ Se asignan en las vistas ocultas **`/admin/fotos`**, **`/admin/centros`** (logo 
 - Para indexar: registra el sitio en Google Search Console y envía `sitemap.xml`.
 
 Más detalles: [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Portal administrativo de configuración de UI
+
+Documentación técnica y funcional (permisos `portal.*` a registrar, `CRIS_NEWS_API_URL` en tiempo de ejecución en Vercel, `CRIS_UI_CONFIG_FILE`): [docs/PORTAL_ADMIN.md](docs/PORTAL_ADMIN.md).

@@ -4,6 +4,7 @@ import type { PublicationYear } from '@/domain/publications/publication';
 import { yTicks } from '@/presentation/components/authors/ProductionByYear';
 import { useWidth } from '@/presentation/components/charts/TrendChart';
 import { useLabels } from '@/presentation/hooks/use-labels';
+import { useComponentConfig } from '@/presentation/hooks/use-ui-config';
 
 // Se carga aparte (React.lazy) solo cuando el visitante abre el gráfico en /productos.
 const YEAR_SERIES = ['nc', 'dc', 'intlNc', 'intlDc'] as const;
@@ -33,7 +34,9 @@ export default function PublicationsByYear({ rows }: { rows: PublicationYear[] }
   const { t } = useTranslation('publications');
   const { number } = useLabels();
   const [ref, width] = useWidth();
-  const [hidden, setHidden] = useState<YearSeries[]>([]);
+  // Series visibles al abrir = items configurados de 'products.chart' (sin config, las cuatro).
+  const { items } = useComponentConfig('products.chart');
+  const [hidden, setHidden] = useState<YearSeries[]>(() => YEAR_SERIES.filter((k) => !items.includes(k)));
   const [active, setActive] = useState<number | null>(null);
   const shown = YEAR_SERIES.filter((k) => !hidden.includes(k));
   const ticks = yTicks(Math.max(1, ...rows.flatMap((r) => shown.map((k) => r[k]))));

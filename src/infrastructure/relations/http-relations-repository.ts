@@ -4,7 +4,7 @@ import type { CollaborationMap, CountryPublication, RelationsRepository } from '
 import type { ApiGet } from '@/infrastructure/http/api-client';
 
 // Contrato del BFF `/api/relations/countries?year=` (proyección de scripts/collaboration-source.ts).
-const mapSchema = z.object({
+export const mapSchema = z.object({
   year: z.number().int().nullable(),
   countries: z.array(
     z.object({
@@ -19,7 +19,7 @@ const mapSchema = z.object({
   ),
 }) as unknown as z.ZodType<CollaborationMap>;
 
-const publicationsSchema = z.array(
+export const publicationsSchema = z.array(
   z.object({
     eid: z.string(),
     title: z.string(),
@@ -32,7 +32,7 @@ const publicationsSchema = z.array(
   }),
 ) as unknown as z.ZodType<CountryPublication[]>;
 
-const byYearSchema = z.array(
+export const byYearSchema = z.array(
   z.object({
     year: z.number().int(),
     nc: z.number().int(),

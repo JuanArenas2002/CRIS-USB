@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import type { GroupDetail } from '@/domain/groups/group';
 import { Icon } from '@/presentation/components/ui/Icon';
+import { useShown } from '@/presentation/hooks/use-ui-config';
 import { card } from './styles';
 
 /** Migas de pan del grupo. */
@@ -39,6 +40,7 @@ export function GroupBreadcrumb({ code }: { code: string }) {
 /** Nombre del grupo y acciones: ver en GrupLAC e imprimir. */
 export function GroupHeader({ group }: { group: Pick<GroupDetail, 'name' | 'gruplacUrl'> }) {
   const { t } = useTranslation(['groups', 'common', 'authors']);
+  const show = useShown('group.header');
   return (
     <section
       className={`${card} relative flex flex-col items-start justify-between gap-5 overflow-hidden p-5 md:p-6 lg:flex-row lg:items-center`}
@@ -54,26 +56,30 @@ export function GroupHeader({ group }: { group: Pick<GroupDetail, 'name' | 'grup
           </h1>
         </div>
       </div>
-      <div className="z-10 flex w-full shrink-0 flex-col items-center gap-2.5 sm:w-auto sm:flex-row lg:flex-col xl:flex-row print:hidden">
-        {group.gruplacUrl ? (
-          <a
-            href={group.gruplacUrl}
-            target="_blank"
-            rel="noopener"
-            className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-label-md font-semibold text-on-primary shadow-sm transition-all hover:bg-secondary sm:w-auto"
-          >
-            {t('detail.viewGruplac')} <Icon name="open_in_new" className="text-[16px]" />
-            <span className="sr-only">{t('common:newTab')}</span>
-          </a>
-        ) : null}
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-surface-cream-alt px-4 text-label-md font-semibold text-primary transition-colors hover:bg-badge-sage-bg sm:w-auto"
-        >
-          <Icon name="picture_as_pdf" className="text-[18px]" /> {t('detail.downloadPdf')}
-        </button>
-      </div>
+      {show('gruplac') || show('pdf') ? (
+        <div className="z-10 flex w-full shrink-0 flex-col items-center gap-2.5 sm:w-auto sm:flex-row lg:flex-col xl:flex-row print:hidden">
+          {show('gruplac') && group.gruplacUrl ? (
+            <a
+              href={group.gruplacUrl}
+              target="_blank"
+              rel="noopener"
+              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-label-md font-semibold text-on-primary shadow-sm transition-all hover:bg-secondary sm:w-auto"
+            >
+              {t('detail.viewGruplac')} <Icon name="open_in_new" className="text-[16px]" />
+              <span className="sr-only">{t('common:newTab')}</span>
+            </a>
+          ) : null}
+          {show('pdf') && (
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-surface-cream-alt px-4 text-label-md font-semibold text-primary transition-colors hover:bg-badge-sage-bg sm:w-auto"
+            >
+              <Icon name="picture_as_pdf" className="text-[18px]" /> {t('detail.downloadPdf')}
+            </button>
+          )}
+        </div>
+      ) : null}
     </section>
   );
 }

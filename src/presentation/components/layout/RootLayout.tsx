@@ -2,10 +2,12 @@ import { Outlet } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { SiteHeader } from './SiteHeader';
 import { SiteFooter } from './SiteFooter';
+import { useTextOverrides } from '@/presentation/hooks/use-ui-config';
 import { PrivacyCenter } from '@/presentation/components/privacy/PrivacyCenter';
 
 export function RootLayout() {
   const { t } = useTranslation();
+  useTextOverrides();
   return (
     <>
       <a
