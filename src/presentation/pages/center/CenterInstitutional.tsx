@@ -11,9 +11,9 @@ import { yearsSince } from '@/shared/years';
 import { createdAtLabel } from './center-model';
 import { card } from './styles';
 
-const IDENTIFICATION_KEYS = ['code', 'acronym', 'createdAt', 'status', 'website'];
+const IDENTIFICATION_KEYS = ['code', 'acronym', 'createdAt', 'status', 'centerEmail', 'website'];
 const LOCATION_KEYS = ['campus', 'department', 'dane'];
-const DIRECTOR_KEYS = ['director', 'profiles'];
+const DIRECTOR_KEYS = ['director', 'directorEmail', 'profiles'];
 
 const COLUMNS: Record<number, string> = {
   1: 'grid-cols-1',
@@ -80,6 +80,11 @@ function Identification({ center: c, show }: { center: CenterDetail; show: (key:
           <CenterStatus size="sm" />
         </Field>
       )}
+      {show('centerEmail') && c.email ? (
+        <Field label={t('detail.centerEmail')}>
+          <MailLink email={c.email} />
+        </Field>
+      ) : null}
       {show('website') && c.website ? (
         <a
           href={c.website}
@@ -111,6 +116,11 @@ function Director({
       {director ? (
         <>
           {show('director') && <Field label={t('detail.directorName')}>{displayName(director.name)}</Field>}
+          {show('directorEmail') && director.email ? (
+            <Field label={t('detail.directorEmail')}>
+              <MailLink email={director.email} />
+            </Field>
+          ) : null}
           {show('profiles') && profiles.length ? (
             <Field label={t('detail.profiles')}>
               <ul className="mt-1 flex flex-wrap gap-2">
@@ -138,5 +148,16 @@ function Director({
         <p className="text-body-sm text-neutral-muted">{t('detail.noDirector')}</p>
       )}
     </InfoColumn>
+  );
+}
+
+function MailLink({ email }: { email: string }) {
+  return (
+    <a
+      href={`mailto:${email}`}
+      className="break-all text-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-primary-container"
+    >
+      {email}
+    </a>
   );
 }

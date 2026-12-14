@@ -654,6 +654,8 @@ const es = {
       dane: 'Código DANE',
       directorTitle: 'Dirección del centro',
       directorName: 'Director(a)',
+      directorEmail: 'Correo electrónico',
+      centerEmail: 'Correo del centro',
       profiles: 'Perfiles académicos',
       noDirector: 'Sin dirección registrada.',
       linesAndOds: 'Líneas de investigación y ODS vinculados',

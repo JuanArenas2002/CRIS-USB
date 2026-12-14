@@ -26,9 +26,10 @@ const raw = {
     id_scopus: '57965037000;36998519000',
   },
   municipality: { code: '08001', name: 'BARRANQUILLA', department: { name: 'ATLÁNTICO' } },
+  correo: 'MacondoLab@unisimon.edu.co',
 };
 
-test('centro: lista blanca de campos, nombre del director desde la persona, sin datos personales', () => {
+test('centro: lista blanca de campos, nombre y correo del director desde la persona, sin otros datos personales', () => {
   const c = toPublicCenter(raw)!;
   expect(c).toEqual({
     id: 1,
@@ -41,8 +42,10 @@ test('centro: lista blanca de campos, nombre del director desde la persona, sin 
     city: 'BARRANQUILLA',
     department: 'ATLÁNTICO',
     daneCode: '08001',
+    email: 'macondolab@unisimon.edu.co',
     director: {
       name: 'GLORIA MARIA NARANJO AFRICANO',
+      email: 'p@x.co',
       orcid: '0000-0001-9610-1604',
       cvlacUrl: 'https://scienti.minciencias.gov.co/cvlac/x',
       scholarUrl: null, // no es https ni de Google Scholar
@@ -50,7 +53,7 @@ test('centro: lista blanca de campos, nombre del director desde la persona, sin 
     },
   });
   const text = JSON.stringify(c);
-  for (const s of ['11111111', 'p@x.co', '3000000000', '1970-01-01']) expect(text).not.toContain(s);
+  for (const s of ['11111111', '3000000000', '1970-01-01']) expect(text).not.toContain(s);
 });
 
 test('centro: el registro vacío de Metri-K ("N/A") no se publica; inactivo sí, con su estado', () => {

@@ -647,6 +647,8 @@ const pt: typeof es = {
       dane: 'Código DANE',
       directorTitle: 'Direção do centro',
       directorName: 'Diretor(a)',
+      directorEmail: 'E-mail',
+      centerEmail: 'E-mail do centro',
       profiles: 'Perfis acadêmicos',
       noDirector: 'Sem direção registrada.',
       linesAndOds: 'Linhas de pesquisa e ODS vinculados',

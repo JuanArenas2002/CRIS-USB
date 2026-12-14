@@ -15,9 +15,11 @@ const info = {
   city: z.string().nullable(),
   department: z.string().nullable(),
   daneCode: z.string().nullable(),
+  email: z.email().nullable(),
   director: z
     .object({
       name: z.string(),
+      email: z.email().nullable(),
       orcid: z.string().nullable(),
       cvlacUrl: httpsUrl,
       scholarUrl: httpsUrl,

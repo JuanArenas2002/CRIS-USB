@@ -1,8 +1,9 @@
 import type { OdsId } from '../ods/ods';
 
-/** Director del centro: solo nombre e identificadores académicos públicos. */
+/** Director del centro: nombre, correo de contacto e identificadores académicos públicos. */
 export interface CenterDirector {
   name: string;
+  email: string | null;
   orcid: string | null;
   cvlacUrl: string | null;
   scholarUrl: string | null;
@@ -25,6 +26,8 @@ export interface Center {
   department: string | null;
   /** Código DANE del municipio de la sede, p. ej. "08001". */
   daneCode: string | null;
+  /** Correo de contacto del centro (Metri-K `correo`). */
+  email: string | null;
   director: CenterDirector | null;
   /** ODS a los que aporta el centro (Metri-K `/ods/center/{id}`), ascendentes. */
   ods: OdsId[];

@@ -130,8 +130,10 @@ export function makeCenterDetail(over: Partial<CenterDetail> = {}): CenterDetail
     city: 'BARRANQUILLA',
     department: 'ATLÁNTICO',
     daneCode: '08001',
+    email: 'macondolab@unisimon.edu.co',
     director: {
       name: 'GLORIA MARIA NARANJO AFRICANO',
+      email: 'director@unisimon.edu.co',
       orcid: '0000-0001-9610-1604',
       cvlacUrl: null,
       scholarUrl: null,
