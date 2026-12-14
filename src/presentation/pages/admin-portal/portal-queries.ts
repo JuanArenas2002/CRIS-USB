@@ -244,6 +244,8 @@ const ITEM_LABEL: Record<string, string> = {
   whatsapp: 'WhatsApp',
   facebook: 'Facebook',
   email: 'Correo',
+  centerEmail: 'Correo del centro',
+  directorEmail: 'Correo del director',
   copy: 'Copiar enlace',
 };
 export const itemLabel = (key: string) => ITEM_LABEL[key] ?? key;

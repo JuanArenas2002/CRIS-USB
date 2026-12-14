@@ -647,6 +647,8 @@ const en: typeof es = {
       dane: 'DANE code',
       directorTitle: 'Center leadership',
       directorName: 'Director',
+      directorEmail: 'Email',
+      centerEmail: 'Center email',
       profiles: 'Academic profiles',
       noDirector: 'No director recorded.',
       linesAndOds: 'Research lines and linked SDGs',

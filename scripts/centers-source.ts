@@ -1,6 +1,6 @@
 // Fuente de centros de investigación (Metri-K). SOLO servidor: `/center` trae del director su
 // documento, correo, teléfono, fecha de nacimiento, género… Aquí se proyecta a una lista blanca de
-// campos públicos (nombre e identificadores académicos); nada más sale de este módulo.
+// campos públicos (nombre, correo e identificadores académicos); nada más sale de este módulo.
 //   GET /center                          → centros
 //   GET /lineCenter/center/{id}          → líneas
 //   GET /ods/center/{id}                 → ODS
@@ -11,6 +11,8 @@ import { normalizeOds } from '../src/domain/ods/ods.ts';
 import { cleanText, getData, httpsUrl, mapLimit, obj, str, type Raw } from './groups-source.ts';
 
 type CenterBase = Omit<CenterDetail, 'lines' | 'resolutions' | 'ods' | 'linesCount' | 'logoUrl' | 'website'>;
+
+const email = (v: unknown) => str(v)?.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)?.[0]?.toLowerCase() ?? null;
 
 /** Centro público; null para registros vacíos (Metri-K tiene un `id 0` con todo en "N/A"). */
 export function toPublicCenter(raw: Raw): CenterBase | null {
@@ -41,10 +43,12 @@ export function toPublicCenter(raw: Raw): CenterBase | null {
     city: city && city !== 'N/A' ? city : null,
     department: city && city !== 'N/A' ? str(obj(municipality?.department)?.name) : null,
     daneCode: dane && /^\d{5}$/.test(dane) ? dane : null,
+    email: email(raw.correo),
     director:
       dName && dName !== 'N/A'
         ? {
             name: dName,
+            email: email(person?.email),
             orcid: str(director?.orcid)?.match(/\d{4}-\d{4}-\d{4}-\d{3}[\dX]/)?.[0] ?? null,
             cvlacUrl: httpsUrl(director?.cvlac, /(^|\.)minciencias\.gov\.co$/),
             scholarUrl: httpsUrl(director?.google_scholar, /(^|\.)scholar\.google\.[a-z.]+$/),
