@@ -1,0 +1,50 @@
+erDiagram
+    %% Documento unico de configuracion de UI (data/ui-config.json o cris/ui-config.json).
+    %% Derivado de src/domain/ui-config/ui-config.ts:196-221; no es un esquema fisico.
+    CONFIG_DOCUMENT {
+        int version PK "sube en cada escritura (control optimista)"
+        string publishedAt "ISO, nulable"
+        string publishedBy "nulable"
+    }
+    UI_CONFIG {
+        string role PK "draft o published"
+        int documentVersion FK
+    }
+    COMPONENT_CONFIG {
+        string componentId PK "clave del catalogo"
+        string role FK
+        boolean visible
+        string items "lista de columnas o metricas"
+        int limit
+    }
+    TEXT_OVERRIDE {
+        string lang PK "es, en, pt"
+        string key PK "namespace:ruta.con.puntos"
+        string role FK
+        string text "max 2000 caracteres"
+    }
+    PUBLISHED_VERSION {
+        int version PK "max 20 en historial"
+        string publishedAt
+        string publishedBy
+    }
+    AUDIT_ENTRY {
+        string at PK "ISO"
+        string action "draft.update, draft.discard, draft.rollback, publish"
+        string target "component:id o text:lang:clave"
+        string before
+        string after
+    }
+    ACTOR {
+        int id FK "usuario del IAM del backend de noticias"
+        string name "no se reproduce en este inventario"
+    }
+
+    CONFIG_DOCUMENT ||--|| UI_CONFIG : "draft"
+    CONFIG_DOCUMENT ||--|| UI_CONFIG : "published"
+    UI_CONFIG ||--o{ COMPONENT_CONFIG : components
+    UI_CONFIG ||--o{ TEXT_OVERRIDE : texts
+    CONFIG_DOCUMENT ||--o{ PUBLISHED_VERSION : "history (max 20)"
+    CONFIG_DOCUMENT ||--o{ AUDIT_ENTRY : "audit (max 1000)"
+    PUBLISHED_VERSION ||--|| UI_CONFIG : config
+    AUDIT_ENTRY }o--|| ACTOR : "realizada por"

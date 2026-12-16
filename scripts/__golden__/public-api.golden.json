@@ -366,7 +366,7 @@
         "content-type": "application/json; charset=utf-8",
         "cache-control": "public, max-age=0, s-maxage=30, stale-while-revalidate=60"
       },
-      "body": "[{\"id\":1,\"code\":\"CI-1\",\"acronym\":\"CU\",\"name\":\"Centro Uno\",\"active\":true,\"createdAt\":\"2004-08-20\",\"foundedYear\":2004,\"city\":\"BARRANQUILLA\",\"department\":\"ATLÁNTICO\",\"daneCode\":\"08001\",\"director\":{\"name\":\"ANA PEREZ\",\"orcid\":\"0000-0002-1825-0097\",\"cvlacUrl\":null,\"scholarUrl\":null,\"scopusId\":null},\"ods\":[8,17],\"linesCount\":1,\"logoUrl\":null,\"website\":null}]"
+      "body": "[{\"id\":1,\"code\":\"CI-1\",\"acronym\":\"CU\",\"name\":\"Centro Uno\",\"active\":true,\"createdAt\":\"2004-08-20\",\"foundedYear\":2004,\"city\":\"BARRANQUILLA\",\"department\":\"ATLÁNTICO\",\"daneCode\":\"08001\",\"email\":null,\"director\":{\"name\":\"ANA PEREZ\",\"email\":\"p@x.co\",\"orcid\":\"0000-0002-1825-0097\",\"cvlacUrl\":null,\"scholarUrl\":null,\"scopusId\":null},\"ods\":[8,17],\"linesCount\":1,\"logoUrl\":null,\"website\":null}]"
     },
     "046 GET /api/centers/1": {
       "status": 200,
@@ -374,7 +374,7 @@
         "content-type": "application/json; charset=utf-8",
         "cache-control": "public, max-age=0, s-maxage=30, stale-while-revalidate=60"
       },
-      "body": "{\"id\":1,\"code\":\"CI-1\",\"acronym\":\"CU\",\"name\":\"Centro Uno\",\"active\":true,\"createdAt\":\"2004-08-20\",\"foundedYear\":2004,\"city\":\"BARRANQUILLA\",\"department\":\"ATLÁNTICO\",\"daneCode\":\"08001\",\"director\":{\"name\":\"ANA PEREZ\",\"orcid\":\"0000-0002-1825-0097\",\"cvlacUrl\":null,\"scholarUrl\":null,\"scopusId\":null},\"ods\":[8,17],\"linesCount\":1,\"logoUrl\":null,\"website\":null,\"lines\":[{\"id\":3,\"code\":\"LC001\",\"name\":\"Emprendimiento\"}],\"resolutions\":[{\"id\":9,\"number\":\"Resolucion 1\",\"type\":\"Reconocimiento\",\"date\":\"2022-12-14\",\"description\":null,\"hasFile\":true}]}"
+      "body": "{\"id\":1,\"code\":\"CI-1\",\"acronym\":\"CU\",\"name\":\"Centro Uno\",\"active\":true,\"createdAt\":\"2004-08-20\",\"foundedYear\":2004,\"city\":\"BARRANQUILLA\",\"department\":\"ATLÁNTICO\",\"daneCode\":\"08001\",\"email\":null,\"director\":{\"name\":\"ANA PEREZ\",\"email\":\"p@x.co\",\"orcid\":\"0000-0002-1825-0097\",\"cvlacUrl\":null,\"scholarUrl\":null,\"scopusId\":null},\"ods\":[8,17],\"linesCount\":1,\"logoUrl\":null,\"website\":null,\"lines\":[{\"id\":3,\"code\":\"LC001\",\"name\":\"Emprendimiento\"}],\"resolutions\":[{\"id\":9,\"number\":\"Resolucion 1\",\"type\":\"Reconocimiento\",\"date\":\"2022-12-14\",\"description\":null,\"hasFile\":true}]}"
     },
     "047 GET /api/centers/0": {
       "status": 404,
@@ -917,7 +917,7 @@
         "content-type": "application/json; charset=utf-8",
         "cache-control": "public, max-age=0, s-maxage=30, stale-while-revalidate=60"
       },
-      "body": "{\"id\":1,\"code\":\"CI-1\",\"acronym\":\"CU\",\"name\":\"Centro Uno\",\"active\":true,\"createdAt\":\"2004-08-20\",\"foundedYear\":2004,\"city\":\"BARRANQUILLA\",\"department\":\"ATLÁNTICO\",\"daneCode\":\"08001\",\"director\":{\"name\":\"ANA PEREZ\",\"orcid\":\"0000-0002-1825-0097\",\"cvlacUrl\":null,\"scholarUrl\":null,\"scopusId\":null},\"ods\":[8,17],\"linesCount\":1,\"logoUrl\":\"/api/centers/1/logo?v=N\",\"website\":null,\"lines\":[{\"id\":3,\"code\":\"LC001\",\"name\":\"Emprendimiento\"}],\"resolutions\":[{\"id\":9,\"number\":\"Resolucion 1\",\"type\":\"Reconocimiento\",\"date\":\"2022-12-14\",\"description\":null,\"hasFile\":true}]}"
+      "body": "{\"id\":1,\"code\":\"CI-1\",\"acronym\":\"CU\",\"name\":\"Centro Uno\",\"active\":true,\"createdAt\":\"2004-08-20\",\"foundedYear\":2004,\"city\":\"BARRANQUILLA\",\"department\":\"ATLÁNTICO\",\"daneCode\":\"08001\",\"email\":null,\"director\":{\"name\":\"ANA PEREZ\",\"email\":\"p@x.co\",\"orcid\":\"0000-0002-1825-0097\",\"cvlacUrl\":null,\"scholarUrl\":null,\"scopusId\":null},\"ods\":[8,17],\"linesCount\":1,\"logoUrl\":\"/api/centers/1/logo?v=N\",\"website\":null,\"lines\":[{\"id\":3,\"code\":\"LC001\",\"name\":\"Emprendimiento\"}],\"resolutions\":[{\"id\":9,\"number\":\"Resolucion 1\",\"type\":\"Reconocimiento\",\"date\":\"2022-12-14\",\"description\":null,\"hasFile\":true}]}"
     },
     "114 DELETE /api/centers/1/logo {X-Admin-Token}": {
       "status": 200,
@@ -989,7 +989,7 @@
         "content-type": "application/json; charset=utf-8",
         "cache-control": "public, max-age=0, s-maxage=30, stale-while-revalidate=60"
       },
-      "body": "{\"id\":1,\"code\":\"CI-1\",\"acronym\":\"CU\",\"name\":\"Centro Uno\",\"active\":true,\"createdAt\":\"2004-08-20\",\"foundedYear\":2004,\"city\":\"BARRANQUILLA\",\"department\":\"ATLÁNTICO\",\"daneCode\":\"08001\",\"director\":{\"name\":\"ANA PEREZ\",\"orcid\":\"0000-0002-1825-0097\",\"cvlacUrl\":null,\"scholarUrl\":null,\"scopusId\":null},\"ods\":[8,17],\"linesCount\":1,\"logoUrl\":null,\"website\":\"https://www.cu.co/\",\"lines\":[{\"id\":3,\"code\":\"LC001\",\"name\":\"Emprendimiento\"}],\"resolutions\":[{\"id\":9,\"number\":\"Resolucion 1\",\"type\":\"Reconocimiento\",\"date\":\"2022-12-14\",\"description\":null,\"hasFile\":true}]}"
+      "body": "{\"id\":1,\"code\":\"CI-1\",\"acronym\":\"CU\",\"name\":\"Centro Uno\",\"active\":true,\"createdAt\":\"2004-08-20\",\"foundedYear\":2004,\"city\":\"BARRANQUILLA\",\"department\":\"ATLÁNTICO\",\"daneCode\":\"08001\",\"email\":null,\"director\":{\"name\":\"ANA PEREZ\",\"email\":\"p@x.co\",\"orcid\":\"0000-0002-1825-0097\",\"cvlacUrl\":null,\"scholarUrl\":null,\"scopusId\":null},\"ods\":[8,17],\"linesCount\":1,\"logoUrl\":null,\"website\":\"https://www.cu.co/\",\"lines\":[{\"id\":3,\"code\":\"LC001\",\"name\":\"Emprendimiento\"}],\"resolutions\":[{\"id\":9,\"number\":\"Resolucion 1\",\"type\":\"Reconocimiento\",\"date\":\"2022-12-14\",\"description\":null,\"hasFile\":true}]}"
     },
     "123 PUT /api/centers/1/website {X-Admin-Token}": {
       "status": 200,

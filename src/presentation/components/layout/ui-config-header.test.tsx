@@ -25,3 +25,16 @@ test('layout.header: apaga opciones del menú, el contacto y el idioma en escrit
   expect(header.queryByRole('link', { name: /Iraka/ })).toBeNull();
   expect(header.queryByRole('link', { name: /Unisimon Global/ })).toBeNull();
 });
+
+test('layout.header: el selector de idioma aparece sin config y se apaga si items no incluye language', async () => {
+  const { unmount } = renderApp('/');
+  expect((await screen.findAllByLabelText('Idioma: Español')).length).toBeGreaterThan(0);
+  unmount();
+
+  renderAppWithConfig('/', {
+    components: { 'layout.header': { items: ['groups', 'projects', 'news'] } },
+    texts: {},
+  });
+  await waitFor(() => expect(links('Principal')).toEqual(['Grupos', 'Proyectos', 'Noticias']));
+  expect(screen.queryByLabelText('Idioma: Español')).toBeNull();
+});

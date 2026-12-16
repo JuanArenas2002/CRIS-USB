@@ -112,7 +112,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
-          {show('languageSelector') && <LanguageSelector className="hidden sm:block" />}
+          {show('language') && <LanguageSelector className="hidden sm:block" />}
           {show('contact') && (
             <a
               href={`mailto:${CONTACT_EMAIL}`}
@@ -186,7 +186,7 @@ export function SiteHeader() {
                   {t('nav.contact')}
                 </a>
               )}
-              {show('languageSelector') && (
+              {show('language') && (
                 <LanguageSelector
                   variant="inline"
                   className="mt-1 border-t border-surface-cream-alt px-1 pt-2.5 sm:hidden"

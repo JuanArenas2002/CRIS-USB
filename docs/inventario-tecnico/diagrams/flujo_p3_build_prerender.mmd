@@ -1,0 +1,20 @@
+flowchart TD
+  A["Inicio: npm run build"] --> B["tsc -b: verificacion de tipos"]
+  B --> C["vite build: SPA en dist"]
+  C --> D["vite build --ssr: dist-ssr/entry-server.js"]
+  D --> E["prerender.mjs: lee .env y crea almacenes"]
+  E --> F["Lee Metri-K sin cache: grupos, centros, directorio, perfiles, proyectos"]
+  F --> G{"Metri-K responde"}
+  G -- "No" --> X["El build falla: no se publica un sitio vacio"]
+  G -- "Si" --> H["Renderiza HTML por ruta con entry-server"]
+  H --> I["Escribe sitemap.xml, robots.txt y llms.txt"]
+  I --> J{"CRIS_GOOGLE_VERIFICATION definida"}
+  J -- "Si" --> K["Escribe archivo google....html"]
+  J -- "No" --> L["Omite verificacion"]
+  K --> M["vercel-output.mjs"]
+  L --> M
+  M --> N{"VERCEL o --force"}
+  N -- "Si" --> O["Genera .vercel/output: estaticos, funcion api y config.json"]
+  N -- "No" --> P["Termina sin accion"]
+  O --> Q["Cierre: dist listo"]
+  P --> Q
