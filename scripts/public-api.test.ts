@@ -49,6 +49,7 @@ const centerRaw = {
   acronym: 'CU',
   state: true,
   date_created: '2004-08-20T00:00:00.000Z',
+  correo: 'centro@x.co',
   director: { person: { ...person, name: 'ANA', lastname: 'PEREZ' }, orcid: '0000-0002-1825-0097' },
   municipality: { code: '08001', name: 'BARRANQUILLA', department: { name: 'ATLÁNTICO' } },
 };
@@ -357,7 +358,7 @@ test('ODS de los grupos: de Metri-K (solo el número), normalizados, en listado,
   expect(put.ok).toBe(false);
 });
 
-test('centros: listado y detalle sin datos personales ni PDF; el registro "N/A" no sale', async () => {
+test('centros: listado y detalle publican solo correo institucional y del director; sin cédulas, PDF ni registro N/A', async () => {
   const list = await get('/api/centers');
   expect(list.body.map((c: { code: string }) => c.code)).toEqual(['CI-1']);
   expect(list.body[0]).toMatchObject({ acronym: 'CU', daneCode: '08001', ods: [8, 17], linesCount: 1 });
@@ -367,8 +368,12 @@ test('centros: listado y detalle sin datos personales ni PDF; el registro "N/A" 
   expect(detail.body.resolutions).toEqual([
     expect.objectContaining({ id: 9, type: 'Reconocimiento', date: '2022-12-14', hasFile: true }),
   ]);
+  // Política vigente: el correo del centro y el del director son públicos.
+  expect(list.body[0].email).toBe('centro@x.co');
+  expect(detail.body.email).toBe('centro@x.co');
+  expect(detail.body.director.email).toBe('p@x.co');
   for (const t of [list.text, detail.text]) {
-    for (const s of SECRETS) expect(t).not.toContain(s);
+    for (const s of SECRETS.filter((x) => x !== 'p@x.co')) expect(t).not.toContain(s);
     expect(t).not.toContain(PDF.toString('base64'));
   }
   expect((await get('/api/centers/0')).status).toBe(404);

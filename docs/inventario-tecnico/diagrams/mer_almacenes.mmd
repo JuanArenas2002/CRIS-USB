@@ -1,0 +1,61 @@
+erDiagram
+    %% Almacenes propios del portal (JSON/WebP en disco o Vercel Blob). Las claves de cada mapa son ids de Metri-K.
+    %% Modelo logico derivado de scripts/stores.ts y scripts/ods-store.ts; no es un esquema fisico.
+    METRIK_INVESTIGATOR {
+        int id PK "Metri-K GET /investigator"
+    }
+    METRIK_CENTER {
+        int id PK "Metri-K GET /center"
+    }
+    METRIK_PROJECT {
+        int id PK "Metri-K GET /proyectos/seleccionados"
+    }
+    STORE_PHOTOS {
+        int id PK, FK "data/photos/id.webp o cris/photos/id.webp"
+        binary webp "max 1 MB"
+        int version "mtime o uploadedAt, en ms"
+    }
+    STORE_LOGOS {
+        int id PK, FK "data/logos/id.webp"
+        binary webp "max 1 MB"
+    }
+    STORE_PROJECT_PHOTOS {
+        int key PK "proyecto x 100 + posicion (0 a 12)"
+        int projectId FK
+        binary webp "max 1 MB"
+    }
+    STORE_RANKING {
+        int id PK, FK "data/ranking.json (y top12, top60)"
+        float index "0 a 100, un decimal"
+        int rank "entero positivo"
+        int centerRank "nulable"
+        string center "sigla, max 40"
+    }
+    STORE_RANKING_HIDDEN {
+        int id PK, FK "data/ranking-hidden.json"
+        boolean hidden "solo true"
+    }
+    STORE_PUBLICATIONS {
+        int rank PK "data/publications.json, clave = puesto"
+        string eid UK
+        string title
+        float score "0 a 100"
+        string quartile "solo servidor"
+    }
+    STORE_CENTER_SITES {
+        int id PK, FK "data/center-sites.json"
+        string website "URL http(s), max 300"
+    }
+    STORE_CENTER_PASSWORDS {
+        int id PK, FK "data/center-passwords.json"
+        string hash "formato sal:hash scrypt, sin valores en este documento"
+    }
+
+    METRIK_INVESTIGATOR ||--o| STORE_PHOTOS : "foto"
+    METRIK_INVESTIGATOR ||--o| STORE_RANKING : "ranking general"
+    METRIK_INVESTIGATOR ||--o| STORE_RANKING_HIDDEN : "oculto"
+    METRIK_CENTER ||--o| STORE_LOGOS : logo
+    METRIK_CENTER ||--o| STORE_CENTER_SITES : "pagina oficial"
+    METRIK_CENTER ||--o| STORE_CENTER_PASSWORDS : "contrasena"
+    METRIK_PROJECT ||--o{ STORE_PROJECT_PHOTOS : "principal y galeria"
+    STORE_PUBLICATIONS }o--o{ METRIK_INVESTIGATOR : "EID en produccion Scopus"

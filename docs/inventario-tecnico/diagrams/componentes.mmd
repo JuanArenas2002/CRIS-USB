@@ -1,0 +1,52 @@
+flowchart TB
+  subgraph SRC["src/: aplicación React 19"]
+    ENT["entry-client.tsx y entry-server.tsx"]
+    APP["app/App.tsx: rutas, QueryClient, proveedores"]
+    PRE["presentation: pages, components, hooks"]
+    APL["application: queries TanStack Query"]
+    DOM["domain: entidades, funciones puras, puertos"]
+    INF["infrastructure: api-client, repositorios http con Zod, noticias, ORCID, fotos, ranking"]
+    SHA["shared: base, seo, navigation, contact, years"]
+    I18["i18n: es, en, pt"]
+  end
+  subgraph SCR["scripts/: servidor Node y BFF"]
+    SRV["server.ts: estáticos y proxy de noticias"]
+    PAPI["public-api.ts: createPublicApi"]
+    subgraph API["scripts/api"]
+      RTR["router.ts"]
+      RTS["routes/*.ts: 12 módulos de rutas más index.ts"]
+      CTX["context.ts: accesores con caché"]
+      CAC["cache.ts"]
+      HTP["http.ts"]
+      AAU["admin-auth.ts"]
+      PAU["portal-auth.ts"]
+    end
+    SRCS["*-source.ts: grupos, centros, investigadores, proyectos, colaboración, ORCID"]
+    STO["stores.ts, photo-store.ts, ods-store.ts, blob-store.ts, center-password.ts"]
+    PRR["prerender.mjs y vercel-output.mjs"]
+    VAPI["vercel-api.ts"]
+  end
+  ENT --> APP --> PRE
+  PRE --> APL
+  PRE --> SHA
+  PRE --> I18
+  APL --> DOM
+  INF -->|"implementa puertos"| DOM
+  APP -->|"inyecta repositorios"| INF
+  PRE --> INF
+  INF -->|"HTTP /api y /news-api"| SRV
+  SRV --> PAPI --> RTR
+  VAPI --> PAPI
+  RTR --> RTS
+  RTS --> CTX
+  RTS --> HTP
+  RTR --> AAU
+  RTS --> PAU
+  CTX --> CAC
+  CTX --> SRCS
+  CTX --> STO
+  SRCS -.->|"reutiliza funciones puras"| DOM
+  RTS -.->|"reutiliza funciones puras"| DOM
+  PRR --> SRCS
+  PRR --> STO
+  PRR -->|"renderiza con dist-ssr"| ENT

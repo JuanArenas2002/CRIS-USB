@@ -1,0 +1,15 @@
+flowchart TD
+  A["Inicio: admin abre /admin/ranking e ingresa token"] --> B["Selecciona Excel y apartado: general, top12 o top60"]
+  B --> C["Navegador lee hoja Ranking_Completo con xlsx.ts"]
+  C --> D{"Columnas obligatorias presentes"}
+  D -- "No" --> E["Error en pantalla: no se envia nada"]
+  D -- "Si" --> F["PUT /api/ranking con rows en JSON"]
+  F --> G{"authorizeAdmin"}
+  G -- "503 sin token configurado o 401 invalido" --> H["Rechazo"]
+  G -- "Valido" --> I{"Cuerpo de 1 a 10000 filas y hasta 1 MB"}
+  I -- "No" --> J["413 o 400"]
+  I -- "Si" --> K["Directorio de Metri-K: documento a id de investigador"]
+  K --> L["Clasifica filas: invalidas, no encontradas, inactivas, publicadas"]
+  L --> M["Guarda por id sin cedula en data/ranking*.json o Blob"]
+  M --> N["200 con published, notFound, inactive, invalid"]
+  N --> O["Cierre: la interfaz muestra el resumen"]

@@ -1,0 +1,170 @@
+erDiagram
+    %% Modelo logico derivado de src/domain/* y scripts/*-source.ts (no es un esquema fisico)
+    AUTHOR {
+        int id PK "id de Metri-K"
+        string name
+        string category "emerito, senior, asociado, junior"
+        string degree
+        string orcid
+        string scopusId
+        string cvlacUrl
+        string scholarUrl
+        int mainGroupId FK "groupMain de Metri-K"
+        string photoUrl "asignada por el portal"
+    }
+    AUTHOR_METRICS {
+        int authorId PK, FK
+        int hIndex
+        int scopusPublications
+        int products
+    }
+    SCOPUS_PUBLICATION {
+        int id PK
+        int authorId FK
+        string title
+        int year
+        string doi
+    }
+    THESIS {
+        int id PK
+        int authorId FK
+        string title
+        string level
+    }
+    TECH_DEVELOPMENT {
+        int id PK
+        int authorId FK
+        string title
+        string company
+    }
+    RESEARCH_GROUP {
+        int id PK "id de Metri-K"
+        string code
+        string name
+        boolean active
+        string type "institucional, interinstitucional"
+        string category "A1, A, B, C, D, RECONOCIDO"
+        string gruplacUrl
+        string city
+        string department
+        int foundedYear
+    }
+    GROUP_LINE {
+        int id PK
+        int groupId FK
+        string code
+        string name
+        string objective
+    }
+    CATEGORY_RECORD {
+        int groupId FK
+        string convocation
+        int year
+        string category
+    }
+    CENTER {
+        int id PK "id de Metri-K"
+        string code
+        string acronym
+        string name
+        boolean active
+        string daneCode
+        string email "correo institucional del centro"
+        string logoUrl "asignada por el portal"
+        string website "asignada por el portal"
+    }
+    CENTER_DIRECTOR {
+        int centerId PK, FK
+        string name
+        string orcid
+        string scopusId
+    }
+    CENTER_LINE {
+        int id PK
+        int centerId FK
+        string name
+    }
+    CENTER_RESOLUTION {
+        int id PK
+        int centerId FK
+        string number
+        string type
+        date date
+        boolean hasFile
+    }
+    PROJECT {
+        int id PK "id de Metri-K"
+        string code
+        string title
+        string area
+        int startYear
+        int endYear
+        string status
+        string funder
+        string photoUrl "asignada por el portal"
+    }
+    PROJECT_MEMBER {
+        int projectId FK
+        string name
+        string role
+    }
+    PROJECT_PRODUCT {
+        int projectId FK
+        string title
+        string type
+        int year
+        string url
+    }
+    PUBLICATION {
+        int rank PK "puesto en el Excel"
+        string eid UK
+        string title
+        int year
+        float score
+        boolean openAccess
+        boolean international
+    }
+    ODS {
+        int id PK "1 a 17, catalogo fijo en codigo"
+        string name
+        string color
+    }
+    COUNTRY_COLLABORATION {
+        string iso3 PK
+        string iso2
+        string isoNumeric
+        string country
+        boolean local
+        int publications
+        int citations
+    }
+    COUNTRY_PUBLICATION {
+        string eid PK
+        string iso3 FK
+        string title
+        int year
+        string doi
+    }
+
+    AUTHOR }o--o| RESEARCH_GROUP : "grupo principal"
+    AUTHOR }o--o{ RESEARCH_GROUP : "integrante (GET /investigator/group/id)"
+    AUTHOR }o--o{ CENTER : "aporta (GET /center/investigator/id)"
+    AUTHOR ||--o| AUTHOR_METRICS : "solo seleccionados"
+    AUTHOR ||--o{ SCOPUS_PUBLICATION : produce
+    AUTHOR ||--o{ THESIS : dirige
+    AUTHOR ||--o{ TECH_DEVELOPMENT : desarrolla
+    RESEARCH_GROUP }o--o{ CENTER : "centerIds (solo activos)"
+    RESEARCH_GROUP ||--o{ GROUP_LINE : tiene
+    RESEARCH_GROUP ||--o{ CATEGORY_RECORD : "historial de categoria"
+    CENTER ||--o| CENTER_DIRECTOR : dirige
+    CENTER ||--o{ CENTER_LINE : tiene
+    CENTER ||--o{ CENTER_RESOLUTION : "resoluciones (PDF bajo demanda)"
+    PROJECT }o--o{ CENTER : "por NOMBRE (sin FK)"
+    PROJECT }o--o{ RESEARCH_GROUP : "por NOMBRE (sin FK)"
+    PROJECT ||--o{ PROJECT_MEMBER : "personal"
+    PROJECT ||--o{ PROJECT_PRODUCT : productos
+    PUBLICATION }o--o{ AUTHOR : "firma, cruce por EID"
+    RESEARCH_GROUP }o--o{ ODS : aporta
+    CENTER }o--o{ ODS : aporta
+    PROJECT }o--o{ ODS : aporta
+    COUNTRY_COLLABORATION ||--o{ COUNTRY_PUBLICATION : "publicaciones en coautoria"

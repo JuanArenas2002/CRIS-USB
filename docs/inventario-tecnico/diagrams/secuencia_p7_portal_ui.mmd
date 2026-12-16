@@ -1,0 +1,33 @@
+sequenceDiagram
+  autonumber
+  participant P as Portal admin en el navegador
+  participant S as server.ts y router.ts
+  participant Q as requirePortal
+  participant I as Backend de noticias IAM
+  participant T as Almacen ui-config
+  P->>S: PUT /api/portal/config/draft con cookie y X-CSRF-Token
+  S->>Q: requirePortal con permiso portal.edit
+  alt sin cookie
+    Q-->>P: 401 Inicia sesion en el panel
+  else metodo no GET y CSRF no coincide
+    Q-->>P: 403 Token CSRF invalido
+  else cookie presente
+    Q->>I: GET /api/auth/me con timeout 5 s
+    Q->>I: GET /api/auth/me/permissions con timeout 5 s
+    alt backend caido o respuesta invalida
+      Q-->>P: 502 No se pudo verificar la sesion
+    else sin portal.edit
+      Q-->>P: 403 No tienes permiso
+    else permiso concedido
+      Q-->>S: usuario con id, nombre y permisos
+      S->>T: read del documento
+      T-->>S: documento con version actual
+      alt version distinta a la enviada
+        S-->>P: 409 La configuracion cambio mientras editabas
+      else version igual
+        S->>T: write del nuevo documento con auditoria
+        T-->>S: guardado
+        S-->>P: 200 documento actualizado
+      end
+    end
+  end

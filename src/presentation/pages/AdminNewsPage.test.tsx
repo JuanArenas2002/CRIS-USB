@@ -516,7 +516,7 @@ test('admin/noticias: agregar persona buscando por nombre (universidad + ORCID) 
 
   // Ya agregada: aparece marcada y no se puede elegir otra vez.
   const search2 = screen.getByRole('combobox', { name: 'Agregar persona' });
-  expect(search2).toHaveFocus(); // listo para la siguiente persona
+  await waitFor(() => expect(search2).toHaveFocus()); // listo para la siguiente persona
   await userEvent.type(search2, 'ana pere');
   const again = await screen.findByRole('option', { name: /Ana María Pérez/ });
   expect(again).toHaveAttribute('aria-disabled', 'true');

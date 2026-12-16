@@ -1,0 +1,26 @@
+flowchart LR
+  BFF["BFF de Unisimón Research: scripts/api"]
+  PRER["prerender.mjs: build"]
+  UI["Navegador: SPA"]
+  subgraph MKS["Metri-K: back/api, sistema externo"]
+    MG["Lectura: group, lineGroup, ods, investigator, center, lineCenter, resolutionCenter, proyectos/seleccionados"]
+    MW["Escritura: PATCH y DELETE de personal de proyectos"]
+  end
+  COL["Colaboración etl: 3 GET de institution/affiliations y publications"]
+  ORC["ORCID: record y expanded-search"]
+  IAM["Backend de noticias: auth/me y auth/me/permissions"]
+  NAPI["Backend de noticias: noticias, privacidad, usuarios, roles, analítica"]
+  BLB["Vercel Blob: get, list, put, del"]
+  DSK[("Disco data/")]
+  UI -->|"/api/*"| BFF
+  UI -->|"/news-api/* por proxy"| NAPI
+  BFF --> MG
+  BFF --> MW
+  BFF --> COL
+  BFF --> ORC
+  BFF -->|"Cookie del navegador"| IAM
+  BFF --> DSK
+  BFF -.-> BLB
+  PRER --> MG
+  PRER --> DSK
+  PRER -.-> BLB

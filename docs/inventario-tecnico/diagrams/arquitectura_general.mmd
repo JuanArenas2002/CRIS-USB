@@ -1,0 +1,38 @@
+flowchart LR
+  VIS["Navegador del visitante"]
+  ADM["Navegador de administración"]
+  subgraph SRVPROD["Servidor de producción metrik.unisimon.edu.co"]
+    NGX["nginx 1.18.0 Ubuntu: proxy inverso"]
+    subgraph NODEPROC["Proceso Node: npm start, scripts/server.ts"]
+      SRV["server.ts: estáticos, /admin, /noticias, 404"]
+      RTR["Router BFF: scripts/api/router.ts"]
+      CCH["Caché en memoria 10 min y salud de fuentes"]
+      PRX["Proxy /news-api hacia el backend de noticias"]
+    end
+    DIST[("dist/: HTML prerenderizado y assets")]
+    DATA[("data/: JSON y WebP en disco")]
+  end
+  BLOB[("Vercel Blob cris/*: alternativa a data/")]
+  MK["Metri-K: metrik.unisimon.edu.co/back/api"]
+  ETL["API de colaboración: metrik.unisimon.edu.co/etl"]
+  ORC["ORCID: pub.orcid.org/v3.0"]
+  NEWS["Backend de noticias e IAM: FastAPI modulo_noticias"]
+  BLD["Build: tsc, vite, SSR, prerender.mjs"]
+
+  VIS -->|"HTTPS"| NGX
+  ADM -->|"HTTPS"| NGX
+  NGX -->|"proxy a PORT, CRIS_BASE_PATH=/investigacion"| SRV
+  SRV -->|"/api/*"| RTR
+  SRV -->|"/news-api/*"| PRX
+  SRV -->|"lee"| DIST
+  RTR --> CCH
+  RTR -->|"almacenes por defecto"| DATA
+  RTR -.->|"si hay BLOB_*"| BLOB
+  CCH -->|"GET, y PATCH/DELETE de personal"| MK
+  CCH -->|"GET"| ETL
+  CCH -->|"GET"| ORC
+  RTR -->|"requirePortal: auth/me"| NEWS
+  PRX -->|"/api/*"| NEWS
+  BLD -->|"GET sin caché"| MK
+  BLD -->|"lee almacenes"| DATA
+  BLD -->|"escribe"| DIST

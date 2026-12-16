@@ -1,0 +1,31 @@
+sequenceDiagram
+  autonumber
+  participant N as Navegador
+  participant X as nginx
+  participant S as server.ts
+  participant R as router.ts
+  participant C as cache.ts
+  participant M as Metri-K
+  N->>X: GET /investigacion/api/groups
+  X->>S: proxy a Node
+  S->>S: quita el prefijo CRIS_BASE_PATH
+  S->>R: pathname empieza por /api/
+  R->>R: sesion admin, portal, admin, publicas
+  R->>C: metrikGroups
+  alt copia vigente menor a 10 min
+    C-->>R: datos en memoria
+  else caducada o ausente
+    C->>M: GET /group con timeout 20 s
+    alt Metri-K responde
+      M-->>C: JSON con data
+      C-->>R: datos nuevos
+    else falla y hay copia previa
+      C-->>R: ultima copia buena
+    else falla y no hay copia
+      C-->>R: excepcion
+      R-->>N: 502 Servicio de datos no disponible
+    end
+  end
+  R-->>S: JSON con Cache-Control s-maxage 30
+  S-->>X: respuesta con gzip si supera 1 KB
+  X-->>N: 200 JSON

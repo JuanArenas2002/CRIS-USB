@@ -1,0 +1,34 @@
+flowchart TB
+  subgraph CLI["Clientes"]
+    VIS["Navegador del visitante"]
+    ADM["Navegador de administración"]
+  end
+  subgraph PRODC["Producción COMPROBADA en cabeceras: metrik.unisimon.edu.co/investigacion"]
+    NGX["nginx 1.18.0 Ubuntu: host interno e IP PENDIENTE DE VALIDACIÓN"]
+    NODE["Proceso Node npm start: puerto, gestor de procesos y versión PENDIENTE DE VALIDACIÓN"]
+    DSK[("Disco del servidor: dist/ y data/, ruta PENDIENTE DE VALIDACIÓN")]
+  end
+  subgraph EXTS["Servicios externos"]
+    MKB["Metri-K back/api"]
+    ETLS["Colaboración etl"]
+    ORCS["ORCID pública"]
+    NWS["Backend de noticias FastAPI: ubicación PENDIENTE DE VALIDACIÓN"]
+  end
+  subgraph VERC["Alternativa documentada en README: pruebas en Vercel, estado PENDIENTE DE VALIDACIÓN"]
+    VST["Estáticos: .vercel/output/static"]
+    VFN["Función Node 22: api.func con el BFF"]
+    VBL[("Vercel Blob: fotos, logos, ranking, ui-config")]
+  end
+  VIS -->|"HTTPS"| NGX
+  ADM -->|"HTTPS"| NGX
+  NGX -->|"proxy"| NODE
+  NODE --> DSK
+  NODE --> MKB
+  NODE --> ETLS
+  NODE --> ORCS
+  NODE -->|"/news-api y requirePortal"| NWS
+  VIS -.->|"HTTPS"| VST
+  VST -.->|"/api/*"| VFN
+  VFN -.-> VBL
+  VFN -.-> MKB
+  VST -.->|"/news-api/*: redirección al backend"| NWS

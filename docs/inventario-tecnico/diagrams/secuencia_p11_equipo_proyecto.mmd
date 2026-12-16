@@ -1,0 +1,31 @@
+sequenceDiagram
+  autonumber
+  participant A as Admin proyectos en el navegador
+  participant R as router.ts
+  participant K as projectAccess
+  participant B as Metri-K
+  A->>R: PATCH /api/projects/id/personal con cookie, X-Center-Id y X-Center-Password
+  R->>R: authorizeAdmin valida cookie o X-Admin-Token
+  R->>K: projectAccess
+  K->>K: centro activo y verifyPassword con scrypt
+  alt contrasena incorrecta o proyecto de otro centro
+    K-->>A: 403
+  else acceso concedido
+    K-->>R: true
+    R->>R: valida nombre, rol y documento
+    alt datos invalidos
+      R-->>A: 400
+    else datos validos
+      R->>B: PATCH /proyectos/seleccionados/id/personal con timeout 20 s
+      alt Metri-K responde error o no responde
+        B-->>R: error
+        R-->>A: 502
+      else escritura correcta
+        B-->>R: 2xx
+        R->>R: metrikProjects.reset invalida la cache
+        R->>B: GET /proyectos/seleccionados lectura en vivo
+        B-->>R: equipo vigente
+        R-->>A: 200 lista del equipo no-store
+      end
+    end
+  end
